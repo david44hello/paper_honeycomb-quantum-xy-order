@@ -5,8 +5,9 @@ Author: Dave Goel
 ## Paper (v1.05)
 
 - **Standalone focused paper (`v1.05`, 28 pages, 3 figures, 6 tables, dated December 13, 2026):**
+  - Zenodo (v1.05, paper PDF + all four mandatory archival files, 345.8 MB): https://doi.org/10.5281/zenodo.25153412 (Concept DOI: https://doi.org/10.5281/zenodo.25153411)
+  - Hexagon: https://hexagonmath.org/2612.01675
   - Proves zero-temperature long-range Néel order and spontaneous symmetry breaking in the two-dimensional spin-$1/2$ antiferromagnetic quantum XY model ($\Delta = 0$) on the honeycomb lattice and throughout the continuous XXZ anisotropy domain $\Delta \in [0, 0.47] \cup [1.3399, \infty)$, shrinking the 1989 easy-axis gap $[0, 2.55]$ by nearly two-thirds, and certifies an isotropic ($\Delta = 1$) ground-state energy per site of at most $-0.543039$ (within $0.28\%$ of the QMC central estimate).
-  - Permanent Zenodo deposit (paper PDF + all four mandatory exact-arithmetic verification archives, 345.8 MB total) and Hexagon preprint links will be added upon publication.
 
 ## Mandatory Four-File Exact-Arithmetic Archival Supplement (345.8 MB / 329.8 MiB)
 
