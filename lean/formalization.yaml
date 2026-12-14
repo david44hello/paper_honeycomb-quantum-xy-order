@@ -1,0 +1,113 @@
+version: v0.4
+project:
+  name: Removing even orders from Stieltjes bounds by subtracting a single square
+  description: >-
+    Lean proves the all-even assertion of Proposition 4.2 by a stronger
+    pointwise reduction. For k ≥ 1, every real polynomial P of degree at
+    most 2k majorizing √t on t ≥ 0 admits a lower majorant Q of degree below 2k
+    with P − Q the square of a single polynomial. At full degree that
+    polynomial has k positive roots counted with multiplicity, and the
+    two gaps have a common minimizer at a positive energy. One Q works
+    for every linear functional nonnegative on squares. This comparison
+    concerns the Stieltjes bounds alone. Physical magnetic order and
+    numerical interval certification are separate.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.CA, math-ph]
+  msc2020: [44A60, 41A10, 26C05]
+sources:
+- title: The Spin-1/2 Honeycomb Quantum XY Model Has Zero-Temperature Magnetic Order, Shrinking the 1989 XXZ Gap
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25153411
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25153411
+  relationship: formalizes
+  note: >-
+    Public v1.05 TeX, lines 488 and 522–541. Proposition 4.2 states
+    that an extra even order cannot improve the preceding odd-order
+    polynomial bound on unbounded support.
+- title: Recherches sur les fractions continues
+  authors: [T.-J. Stieltjes]
+  id: 10.5802/afst.108
+  type: paper
+  location: https://doi.org/10.5802/afst.108
+  relationship: background
+  note: Historical source for the moment problem on the nonnegative ray.
+- title: The XY Model Has Long-Range Order for All Spins and All Dimensions Greater than One
+  authors: [Tom Kennedy, Elliott H. Lieb, B. Sriram Shastry]
+  id: 10.1103/PhysRevLett.61.2582
+  type: paper
+  location: https://doi.org/10.1103/PhysRevLett.61.2582
+  relationship: background
+  note: Context for the first-order bound in the paper's application.
+related_formalizations:
+- id: lean/HoneycombXY/Stieltjes.lean
+  relationship: extends
+  note: >-
+    The separate supporting proof gives the scalar second-order
+    inequality and compares higher orders to quadrature data supplied
+    as hypotheses. RegistrySolution develops the general reduction
+    independently and imports no supporting module.
+status:
+  completeness: partial
+  scope: >-
+    StieltjesCap.even_order is the only comparison. Its hypotheses
+    are the positive integer order parameter, the degree bound and
+    majorization on the half-line. There is no assumed quadrature
+    rule, interpolation formula or spectral input. RegistryChallenge
+    contains one comparison placeholder. RegistrySolution and the
+    supporting library have no open proofs or custom axioms. The
+    18 supporting declarations include ten that use custom input records
+    and eight without such records. Ordinary hypotheses still apply. No claim of magnetic order or verification of the
+    numerical archives is made by this comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction Google Gemini developed the supporting
+      library. OpenAI Codex ported it to module mode, developed the
+      independent square-subtraction proof and prepared the comparison.
+      Separate OpenAI Codex and Google Gemini sessions reviewed the
+      mathematical statement and scope independently of these authoring
+      sessions. No human review is claimed.
+fidelity:
+  divergences: >-
+    Write t = x² for squared energy. The paper's nonnegative cap
+    polynomial is P(x²) − x in Lean notation. The proof takes a positive
+    minimizer and iterates divided differences, replacing the paper's
+    quadrature and Hermite interpolation argument. The single square,
+    positive knots and shared minimum strengthen the pointwise conclusion.
+    The last clause uses linear functionals on all polynomials. In the
+    truncated moment application the polynomial identity itself needs
+    only moments through degree 2k in t. Measure representation, the
+    explicit first-order numerical optimum, primal attainment and
+    numerical or physical conclusions are outside the comparison.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  - Google Gemini
+  notes: >-
+    Independent sessions checked the degree convention, sign of the
+    reduction, quantifiers, positive minimizer and interpretation of
+    truncated moments against Proposition 4.2.
+alignment:
+  namespace: StieltjesCap
+  statements:
+  - source: >-
+      Let k ≥ 1 be an integer and P a real polynomial of degree at most
+      2k with P(x²) ≥ x for all real x ≥ 0. There exist a real polynomial
+      Q of degree below 2k, a real c ≥ 0 and k positive real knots aᵢ
+      such that Q(x²) ≥ x for x ≥ 0 and P = Q + (c ∏ᵢ (X − aᵢ))².
+      Repetitions are allowed. If P has degree 2k, then c > 0 and
+      there is u > 0 with Q(u²) = P(u²) and P(u²) − u ≤ Q(x²) − x
+      for every x ≥ 0. For every real linear functional L on all
+      real polynomials satisfying L(R²) ≥ 0 for every R, L(Q) ≤ L(P).
+    lean: StieltjesCap.even_order
+    module: RegistryChallenge
+    status: proved
