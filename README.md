@@ -1,13 +1,19 @@
 # The Spin-1/2 Honeycomb Quantum XY Model Has Zero-Temperature Magnetic Order, Shrinking the 1989 XXZ Gap
 
-Author: Dave Goel
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))
 
-## Paper (v1.05)
+## Paper (v2)
 
-- **Standalone focused paper (`v1.05`, 28 pages, 3 figures, 6 tables, dated December 13, 2026):**
-  - Zenodo (v1.05, paper PDF + all four mandatory archival files, 345.8 MB): https://doi.org/10.5281/zenodo.25153412 (Concept DOI: https://doi.org/10.5281/zenodo.25153411)
-  - Hexagon: https://hexagonmath.org/2612.01675
-  - Proves zero-temperature long-range Néel order and spontaneous symmetry breaking in the two-dimensional spin-$1/2$ antiferromagnetic quantum XY model ($\Delta = 0$) on the honeycomb lattice and throughout the continuous XXZ anisotropy domain $\Delta \in [0, 0.47] \cup [1.3399, \infty)$, shrinking the 1989 easy-axis gap $[0, 2.55]$ by nearly two-thirds, and certifies an isotropic ($\Delta = 1$) ground-state energy per site of at most $-0.543039$ (within $0.28\%$ of the QMC central estimate).
+- **Version 2 (29 pages, dated December 17, 2026):** adds a Lean 4 formalization of elementary steps of the proofs (see below) and corrects a sign in the proof of Theorem 2.2 ("differs from `-p(h)`"). The statements and numbering of all results are unchanged from version 1.05.
+  - Zenodo (latest version): [https://doi.org/10.5281/zenodo.25153411](https://doi.org/10.5281/zenodo.25153411)
+  - Hexagon: [https://hexagonmath.org/2612.01675](https://hexagonmath.org/2612.01675)
+- **Version 1.05 (28 pages, dated December 13, 2026):** [https://doi.org/10.5281/zenodo.25153412](https://doi.org/10.5281/zenodo.25153412)
+- Proves zero-temperature long-range Néel order and spontaneous symmetry breaking in the two-dimensional spin-1/2 antiferromagnetic quantum XY model (`Δ = 0`) on the honeycomb lattice and throughout the continuous XXZ anisotropy domain `Δ ∈ [0, 0.47] ∪ [1.3399, ∞)`, shrinking the 1989 easy-axis gap `[0, 2.55]` by nearly two-thirds, and certifies an isotropic (`Δ = 1`) ground-state energy per site of at most `-0.543039` (within `0.28%` of the QMC central estimate). Elementary steps of the proofs are verified in Lean.
+
+## Lean 4 Formalization
+
+- Lean source (tag `v2.01`): [https://github.com/david44hello/paper_honeycomb-quantum-xy-order/tree/v2.01/lean](https://github.com/david44hello/paper_honeycomb-quantum-xy-order/tree/v2.01/lean)
+- Zero custom axioms; checked with `lake comparator` using `nanoda 0.4.32`. The scope is described in `lean/WHAT_TO_READ.md` and `lean/CLAIM_MAP.tsv` at that tag.
 
 ## Mandatory Four-File Exact-Arithmetic Archival Supplement (345.8 MB / 329.8 MiB)
 
@@ -20,13 +26,16 @@ All four verification archives backing the computer-assisted certificates in Sec
 | `honeycomb-strip-Z1024-v1.tar` | `61,880,320` | `396488da1ebab943d2d83e088b1606ffc7a05a62ad378271a57fa5173c27eda5` |
 | `honeycomb-isotropic-2048-v1.npz` | `230,042,073` | `45697bbd5bb3d0adf6ec782ec05131e0dd0bd96faf3b495c636f67ded212b5f4` |
 
-See Appendix B of the paper for deterministic single-core replay commands covering the core bundle, both raw strip-MPS tensor replays (`X512`, `Z1024`), the 41-RDM isotropic $\chi = 2048$ check, and the optional `--bootstrap` diagnostic rebuild.
+See Appendix B of the paper for deterministic single-core replay commands covering the core bundle, both raw strip-MPS tensor replays (`X512`, `Z1024`), the 41-RDM isotropic `χ = 2048` check, and the optional `--bootstrap` diagnostic rebuild.
 
 ## What is in this repository
 
-- `paper/` — frozen PDF of the paper (`goel_honeycomb_xxz_v1.05.pdf`, MD5 `3e44015ea7e5dd89d79aa3502a11afaf`).
-- `tex/` — single-file public LaTeX source (`goel_honeycomb_xxz_v1.05.tex`, MD5 `58b10bc92a46f26db712d3e9e45ce020`, with all three vector figures inlined).
+- `paper/` — frozen PDF of the paper: `goel_honeycomb_xxz_v2.pdf` (version 2, MD5 `c0be7a4abf7d5cf537b5fd567568b314`) and `goel_honeycomb_xxz_v1.05.pdf` (version 1.05, MD5 `3e44015ea7e5dd89d79aa3502a11afaf`).
+- `tex/` — single-file public LaTeX source: `goel_honeycomb_xxz_v2.tex` (MD5 `e92447c1f7e5aaa0aa20e7c14870ad64`) and `goel_honeycomb_xxz_v1.05.tex` (MD5 `58b10bc92a46f26db712d3e9e45ce020`), with all three vector figures inlined.
+- `SHA256SUMS` — SHA-256 checksums for all tracked repository files.
+- The Lean 4 formalization lives at tag `v2.01` (see above).
 
 ## Rights
 
-- `paper/` and `tex/`: All rights reserved. (Version 1 contains no Lean formalization yet; Lean 4 formalization enters with version 2.)
+- `paper/` and `tex/`: Copyright © Dave Goel 2026–now. All rights reserved.
+- The Lean 4 formalization at tag `v2.01` is licensed under the Apache License 2.0 (see `LICENSE` at that tag).

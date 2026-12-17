@@ -1,0 +1,1466 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,bm,booktabs,array,multirow,placeins}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={The Spin-1/2 Honeycomb Quantum XY Model Has Zero-Temperature Magnetic Order, Shrinking the 1989 XXZ Gap},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheoremstyle{breakhead}{8pt}{6pt}{\itshape}{}{\bfseries}{.}{\newline}{\thmname{#1}\thmnumber{ #2}\thmnote{ --- #3}}
+\theoremstyle{breakhead}
+\newtheorem{openquestion}[theorem]{Open Question}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\ad}{ad}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\spec}{spec}
+\newcommand{\BZ}{\mathrm{BZ}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\GNS}{\mathrm{GNS}}
+\newcommand{\Neel}{\mathrm{N\acute{e}el}}
+\newcommand{\chronitem}{\par\hangindent=1.05em\hangafter=1\noindent\makebox[1.05em][l]{\textbullet}}
+
+\title[Spin-1/2 Honeycomb Quantum XY Has Zero-Temperature Order]{The Spin-$1/2$ Honeycomb Quantum XY Model\\ Has Zero-Temperature Magnetic Order,\\ Shrinking the $1989$ XXZ Gap}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B20; Secondary 82B10, 81V70, 90C22}
+\keywords{Honeycomb lattice, spin-$1/2$ XXZ antiferromagnet, quantum XY model, N\'eel long-range order, reflection positivity, matrix product states, quantum bootstrap}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$First version: December 13, 2026.\footnotemark[1]\quad This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove zero-temperature long-range N\'eel order---and hence spontaneous symmetry breaking---in the two-dimensional spin-$1/2$ antiferromagnetic quantum XY model on the honeycomb lattice and throughout the continuous XXZ anisotropy domain $\Delta \in [0, 0.47] \cup [1.3399, \infty)$. This gives the first rigorous proof for the spin-$1/2$ honeycomb quantum XY model ($\Delta = 0$) and lowers the 1989 easy-axis threshold of Ozeki, Nishimori, and Tomita ($\Delta > 2.55$) to $\Delta \ge 1.3399$ in a self-contained proof. At the still-open isotropic Heisenberg point ($\Delta = 1$), we certify a thermodynamic ground-state energy per site of at most $-0.543039$, within $0.28\%$ of the quantum Monte Carlo central estimate. Our proof fuses per-direction reflection positivity, random local Kraus probes, certified strip matrix-product-state seam circuits, and exact-arithmetic twelve-site cluster witnesses; we also prove an all-order parity no-go theorem for Stieltjes moment caps, classify band-diagonal honeycomb momentum weights, and diagnose why $\Delta = 1$ remains open. Elementary steps of the proofs are verified in Lean.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{Public chronology (all times UTC):
+\chronitem 2026-12-13, 12:00:51 UTC --- v1 (GitHub): Full PDF and \LaTeX{} source (tag \texttt{v1.05}) committed to the public GitHub repository (\url{https://github.com/david44hello/paper_honeycomb-quantum-xy-order}).
+\chronitem 2026-12-13, 12:34:44 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25153412}{doi:10.5281/zenodo.25153412} (latest version at \href{https://doi.org/10.5281/zenodo.25153411}{doi:10.5281/zenodo.25153411}).
+\chronitem 2026-12-13, 12:38:48 UTC --- v1 (Hexagon Math): Submitted as \href{https://hexagonmath.org/2612.01675v1}{hexagon:2612.01675v1} (published live at 13:30:42 UTC the same day).
+\chronitem 2026-12-14, 05:58:54 UTC --- Lean 4 formalization (GitHub tag \texttt{v2.01}): Added verified Lean 4 formalization (\url{https://github.com/david44hello/paper_honeycomb-quantum-xy-order/tree/v2.01/lean}).}
+\footnotetext[2]{Elementary steps of the proofs in this paper are formalized in the Lean~4 proof assistant (zero custom \mbox{axioms}; checked with \texttt{lake comparator} using \texttt{nanoda 0.4.32}; Lean source: \url{https://github.com/david44hello/paper_honeycomb-quantum-xy-order/tree/v2.01/lean}). Details: the compared theorem shows that, for every $k \ge 1$, each polynomial $P$ of degree at most $2k$ with $P(t) \ge \sqrt{t}$ for all $t \ge 0$ equals $Q + R^2$, where $Q$ has degree below $2k$ and satisfies the same bound and $R$ has $k$ positive roots, so that $L(Q) \le L(P)$ for every linear functional $L$ that is nonnegative on squares; this strengthens the all-even-order assertion of Proposition~\ref{prop:nogo}. A supporting library of 18 declarations proves 8 results without external input records (the torus obstruction of Remark~\ref{rem:torus}, the cyclic strip inequality of Step~1 of the proof of Theorem~\ref{thm:gdom} given its reflection hypothesis, the double-commutator identities~\eqref{eq:dcomm}, the algebraic statements of Theorem~\ref{thm:stieltjes}, the classification of Proposition~\ref{prop:weights}, the staggered-frame identities of Section~\ref{subsec:brickwall}, the Schur-complement and ordered-gap computations of Appendix~\ref{app:quadrature}, and the character and sign identities behind Proposition~\ref{prop:reduction}) and 10 deductions from explicitly stated input records (for Section~\ref{subsec:model}, Theorems~\ref{thm:gdom}, \ref{thm:kraus}, \ref{thm:strip}, \ref{thm:intervals}, and~\ref{thm:tail}, Lemmas~\ref{lem:c6v} and~\ref{lem:contraction}, and Propositions~\ref{prop:nogo} and~\ref{prop:h6}). The realization of these input records (including the reflection-positivity, infinite-volume, strip matrix-product-state, and interval certificates and the replay archives), the measure representation and quadrature of Section~\ref{sec:bloch}, and the physical magnetic-order conclusions remain outside the formalization.}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Whether continuous spin symmetry breaks spontaneously at zero temperature in two-dimensional spin-$1/2$ quantum antiferromagnets is a central question of rigorous statistical mechanics. On the two-dimensional square lattice (coordination number $z = 4$), reflection-positivity infrared bounds introduced by Dyson, Lieb, and Simon~\cite{DLS1978} led to rigorous proofs of ground-state long-range order for the spin-$1/2$ quantum XY model ($\Delta = 0$) by Kennedy, Lieb, and Shastry~\cite{KLS1988} and Kubo and Kishi~\cite{KK1988}, for anisotropy $0 \le \Delta \le 0.22$ and $\Delta \ge 1.47$ by Wischmann and M\"uller-Hartmann~\cite{WMH1991}, and recently across a discrete grid including the isotropic Heisenberg point $\Delta = 1$ by Chadha, Wang, Nosov, Scheer, and Khalaf~\cite{Chadha2026}.
+
+On the bipartite two-dimensional honeycomb lattice, however, the lower coordination number ($z = 3$) strengthens zero-point quantum fluctuations, produces a two-band lattice adjacency symbol with Dirac points, and prevents simultaneous $C_3$-symmetric zero-twist reflection positivity on any single finite torus (Remark~\ref{rem:torus}). Affleck, Kennedy, Lieb, and Tasaki~\cite[Appendix~A]{AKLT1988} proved honeycomb N\'eel order at $\Delta = 1$ for $S \ge 3/2$; Ozeki, Nishimori, and Tomita~\cite{ONT1989} extended this to $S \ge 1$ for all $\Delta \ge 0$, but for spin $S = 1/2$ could reach only $\Delta > 2.55$. More than three decades later, Wojtkiewicz, Wohlfeld, and Ole\'s~\cite{WWO2023} revisited the honeycomb quantum XY model via cluster estimates for $S \ge 2$ and highlighted that proving ground-state long-range order for small spins such as $S = 1/2$ remains a challenging open problem in the theory of magnetism. Until now, zero-temperature long-range order for $S = 1/2$ on the honeycomb lattice remained unproved throughout $\Delta \in [0, 2.55]$---including the quantum XY model $\Delta = 0$---and, to our knowledge, no competitive rigorous thermodynamic ground-state energy upper bound existed at $\Delta = 1$ beyond the elementary disjoint six-site hexagon singlet bound ($-0.467129$ per site).
+
+In this paper, we prove zero-temperature long-range N\'eel order and spontaneous symmetry breaking in the two-dimensional spin-$1/2$ honeycomb XXZ antiferromagnet across the continuous anisotropy domain $\Delta \in [0, \frac{47}{100}] \cup [\frac{13399}{10000}, \infty) = [0, 0.47] \cup [1.3399, \infty)$, shrinking the $37$-year open spin-$1/2$ gap $[0, 2.55]$ by nearly two-thirds to $(0.47, 1.3399)$ in a self-contained argument (Figure~\ref{fig:timeline} and Table~\ref{tab:comparison}). At the quantum XY point ($\Delta = 0$), we prove a squared staggered magnetization exceeding $1/100$ using only a $3$-layer finite-depth quantum circuit and exact rational positivity certificates on $6$-site clusters---requiring neither strip matrix-product states nor $12$-site clusters (and indeed all of $[0, 0.4105] \cup [1.3655, \infty)$ is certified without strip matrix-product states). At the isotropic Heisenberg point ($\Delta = 1$), where $S = 1/2$ order remains open, we certify a thermodynamic ground-state energy per site of at most $-0.543039$ (exact $20$-digit ceiling in Table~\ref{tab:strips}, within $0.28\%$ of the quantum Monte Carlo central estimate~\cite{Low2009}). We also prove an all-order parity no-go theorem for Stieltjes moment caps (Proposition~\ref{prop:nogo}), characterize all finite-range inversion-symmetric band-diagonal two-dimensional momentum weights (Proposition~\ref{prop:weights}), certify two-sided hexagon excitation brackets and exact integer dual lower bounds at $\Delta = 1$, and isolate the structural barriers leaving $\Delta = 1$ open.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\footnotesize, scale=0.95, transform shape]
+
+\definecolor{priorProved}{RGB}{170,214,178}
+\definecolor{newProved}{RGB}{18,116,58}
+\definecolor{openGrey}{RGB}{228,231,236}
+\definecolor{xyAccent}{RGB}{0,168,118}
+
+\def\xZero{0.00}
+\def\xEP{1.551}
+\def\xIso{3.300}
+\def\xEA{4.4217}
+\def\xONT{8.415}
+\def\xMax{9.90}
+\def\xInfL{10.24}
+\def\xInfR{11.74}
+
+\def\hHalf{0.82}
+\def\hOne{0.34}
+\def\hThree{0.34}
+\def\stageH{1.50}
+
+\begin{scope}[shift={(-3.85, 6.96)}]
+  \draw[fill=priorProved, draw=black!60, thin] (0.00, 0.20) rectangle (0.34, 0.42);
+  \node[anchor=west, font=\scriptsize] at (0.42, 0.31) {Prior proved order};
+  \draw[fill=newProved, draw=black!80, thin] (3.55, 0.20) rectangle (3.89, 0.42);
+  \node[anchor=west, font=\scriptsize] at (3.97, 0.31) {\textbf{Newly proved (this paper)}};
+  \draw[fill=priorProved, draw=newProved, line width=1.4pt] (8.55, 0.20) rectangle (8.89, 0.42);
+  \node[anchor=west, font=\scriptsize] at (8.97, 0.31) {Prior proved, self-contained re-proof};
+
+  \draw[fill=openGrey, draw=black!50, thin] (0.00, -0.22) rectangle (0.34, 0.00);
+  \node[anchor=west, font=\scriptsize] at (0.42, -0.11) {Open (unproved)};
+  \filldraw[fill=xyAccent, draw=black, line width=0.65pt] (3.72, -0.11) circle (2.6pt);
+  \node[anchor=west, font=\scriptsize] at (3.97, -0.11) {XY model ($\Delta = 0$, solved)};
+  \draw[black!55, dashed, line width=0.6pt] (8.55, -0.11) -- (8.89, -0.11);
+  \node[anchor=west, font=\scriptsize] at (8.97, -0.11) {Isotropic Heisenberg point ($\Delta = 1$)};
+\end{scope}
+
+\node[anchor=south, font=\scriptsize\bfseries, text=black!80] at (4.95, 6.02)
+  {2D honeycomb XXZ anisotropy axis $\Delta \in [0, 3]$ (linear scale)};
+\node[anchor=south, font=\scriptsize\bfseries, text=black!80] at (10.99, 6.02)
+  {$\Delta \in [3, \infty)$};
+
+\def\yA{4.36}
+\def\yB{2.34}
+\def\yC{0.32}
+
+\fill[openGrey] (\xZero, \yA) rectangle (\xMax, \yA+\stageH);
+\fill[openGrey] (\xInfL, \yA) rectangle (\xInfR, \yA+\stageH);
+\fill[priorProved] (\xIso-0.22, \yA+\hHalf+\hOne) rectangle (\xIso+0.22, \yA+\stageH);
+\filldraw[fill=priorProved!70!black, draw=black, line width=0.6pt] (\xIso, \yA+\hHalf+\hOne+0.17) circle (2.8pt);
+\draw[black!55, thin] (\xZero, \yA+\hHalf) -- (\xMax, \yA+\hHalf);
+\draw[black!55, thin] (\xZero, \yA+\hHalf+\hOne) -- (\xMax, \yA+\hHalf+\hOne);
+\draw[black!55, thin] (\xInfL, \yA+\hHalf) -- (\xInfR, \yA+\hHalf);
+\draw[black!55, thin] (\xInfL, \yA+\hHalf+\hOne) -- (\xInfR, \yA+\hHalf+\hOne);
+\draw[black!80, line width=0.6pt] (\xZero, \yA) rectangle (\xMax, \yA+\stageH);
+\draw[black!80, line width=0.6pt] (\xInfL, \yA) rectangle (\xInfR, \yA+\stageH);
+\draw[black!45, dashed, line width=0.55pt] (\xIso, \yA) -- (\xIso, \yA+\hHalf+\hOne);
+\node[anchor=west, font=\tiny\bfseries, text=black!85, fill=openGrey, inner sep=1pt] at (\xIso+0.30, \yA+\hHalf+\hOne+0.17)
+  {Proved at $\Delta = 1$ ($S \ge 3/2$)};
+\node[font=\tiny, text=black!65, fill=openGrey, inner sep=1pt] at (5.60, \yA+\hHalf+0.17) {open};
+\node[font=\scriptsize, text=black!75, fill=openGrey, inner sep=1.5pt] at (5.60, \yA+0.41)
+  {Entire spin-$1/2$ axis $\Delta \in [0, \infty)$ open};
+\node[font=\scriptsize, text=black!70] at (10.99, \yA+0.41) {not in \cite{AKLT1988}};
+\node[anchor=east, font=\tiny, text=black!75] at (-0.12, \yA+\hHalf+\hOne+0.17) {$S \ge \frac{3}{2}$};
+\node[anchor=east, font=\tiny, text=black!75] at (-0.12, \yA+\hHalf+0.17) {$S = 1$};
+\node[anchor=east, font=\scriptsize\bfseries] at (-0.12, \yA+0.41) {$S = \frac{1}{2}$};
+\node[anchor=east, align=right, font=\scriptsize, inner sep=0pt] at (-1.15, \yA+0.75) {%
+  \textbf{(a) AKLT (1988)} \cite{AKLT1988}\\[1.5pt]
+  $S \ge 3/2$ at $\Delta = 1$%
+};
+
+\fill[priorProved] (\xZero, \yB+\hHalf) rectangle (\xMax, \yB+\stageH);
+\fill[priorProved] (\xInfL, \yB+\hHalf) rectangle (\xInfR, \yB+\stageH);
+\fill[openGrey] (\xZero, \yB) rectangle (\xONT, \yB+\hHalf);
+\fill[priorProved] (\xONT, \yB) rectangle (\xMax, \yB+\hHalf);
+\fill[priorProved] (\xInfL, \yB) rectangle (\xInfR, \yB+\hHalf);
+\draw[black!60, thin] (\xZero, \yB+\hHalf) -- (\xMax, \yB+\hHalf);
+\draw[black!40, thin] (\xZero, \yB+\hHalf+\hOne) -- (\xMax, \yB+\hHalf+\hOne);
+\draw[black!60, thin] (\xInfL, \yB+\hHalf) -- (\xInfR, \yB+\hHalf);
+\draw[black!40, thin] (\xInfL, \yB+\hHalf+\hOne) -- (\xInfR, \yB+\hHalf+\hOne);
+\draw[black!85, line width=0.7pt] (\xONT, \yB) -- (\xONT, \yB+\hHalf);
+\draw[black!80, line width=0.6pt] (\xZero, \yB) rectangle (\xMax, \yB+\stageH);
+\draw[black!80, line width=0.6pt] (\xInfL, \yB) rectangle (\xInfR, \yB+\stageH);
+\draw[black!45, dashed, line width=0.55pt] (\xIso, \yB) -- (\xIso, \yB+\stageH);
+\node[font=\tiny\bfseries, text=black!80, fill=priorProved, inner sep=1pt] at (5.20, \yB+\hHalf+0.34)
+  {Proved for all $S \ge 1$ and all $\Delta \ge 0$};
+\node[font=\tiny\bfseries, text=black!80, fill=priorProved, inner sep=1.5pt] at (10.99, \yB+\hHalf+0.34) {proved};
+\node[font=\scriptsize, text=black!80, fill=openGrey, inner sep=1.2pt, align=center] at (4.207, \yB+0.41)
+  {Open ($S = 1/2$): $\Delta \in [0,\, 2.55]$\\[-1pt]{\tiny(open 1989--2026; \cite{WWO2023} reached $S \ge 2$ at $\Delta = 0$)}};
+\node[font=\scriptsize\bfseries, text=black!85] at (9.157, \yB+0.41) {$\Delta > 2.55$};
+\node[font=\scriptsize\bfseries, text=black!85] at (10.99, \yB+0.41) {proved};
+\node[anchor=east, font=\tiny, text=black!75] at (-0.12, \yB+\hHalf+\hOne+0.17) {$S \ge \frac{3}{2}$};
+\node[anchor=east, font=\tiny, text=black!75] at (-0.12, \yB+\hHalf+0.17) {$S = 1$};
+\node[anchor=east, font=\scriptsize\bfseries] at (-0.12, \yB+0.41) {$S = \frac{1}{2}$};
+\node[anchor=east, align=right, font=\scriptsize, inner sep=0pt] at (-1.15, \yB+0.75) {%
+  \textbf{(b) Ozeki et al. (1989)} \cite{ONT1989}\\[1.5pt]
+  $S \ge 1$ all $\Delta$;\\
+  $S = 1/2$ for $\Delta > 2.55$%
+};
+
+\fill[priorProved] (\xZero, \yC+\hHalf) rectangle (\xMax, \yC+\stageH);
+\fill[priorProved] (\xInfL, \yC+\hHalf) rectangle (\xInfR, \yC+\stageH);
+\fill[newProved] (\xZero, \yC) rectangle (\xEP, \yC+\hHalf);
+\fill[openGrey]  (\xEP, \yC) rectangle (\xEA, \yC+\hHalf);
+\fill[newProved] (\xEA, \yC) rectangle (\xONT, \yC+\hHalf);
+\fill[priorProved] (\xONT, \yC) rectangle (\xMax, \yC+\hHalf);
+\fill[priorProved] (\xInfL, \yC) rectangle (\xInfR, \yC+\hHalf);
+\draw[newProved, line width=1.6pt] (\xONT, \yC+0.025) -- (\xMax, \yC+0.025);
+\draw[newProved, line width=1.6pt] (\xONT, \yC+\hHalf-0.025) -- (\xMax, \yC+\hHalf-0.025);
+\draw[newProved, line width=1.6pt] (\xInfL, \yC+0.025) -- (\xInfR, \yC+0.025);
+\draw[newProved, line width=1.6pt] (\xInfL, \yC+\hHalf-0.025) -- (\xInfR, \yC+\hHalf-0.025);
+\draw[black!60, thin] (\xZero, \yC+\hHalf) -- (\xMax, \yC+\hHalf);
+\draw[black!40, thin] (\xZero, \yC+\hHalf+\hOne) -- (\xMax, \yC+\hHalf+\hOne);
+\draw[black!60, thin] (\xInfL, \yC+\hHalf) -- (\xInfR, \yC+\hHalf);
+\draw[black!40, thin] (\xInfL, \yC+\hHalf+\hOne) -- (\xInfR, \yC+\hHalf+\hOne);
+\draw[black!90, line width=0.8pt] (\xEP, \yC) -- (\xEP, \yC+\hHalf);
+\draw[black!90, line width=0.8pt] (\xEA, \yC) -- (\xEA, \yC+\hHalf);
+\draw[black!80, line width=0.7pt] (\xONT, \yC) -- (\xONT, \yC+\hHalf);
+\draw[black!85, line width=0.65pt] (\xZero, \yC) rectangle (\xMax, \yC+\stageH);
+\draw[black!85, line width=0.65pt] (\xInfL, \yC) rectangle (\xInfR, \yC+\stageH);
+\draw[black!45, dashed, line width=0.55pt] (\xIso, \yC) -- (\xIso, \yC+\stageH);
+\node[font=\tiny\bfseries, text=black!80, fill=priorProved, inner sep=1pt] at (5.20, \yC+\hHalf+0.34)
+  {Prior proved ($S \ge 1$, carried over intact)};
+\node[font=\tiny\bfseries, text=black!80, fill=priorProved, inner sep=1.5pt] at (10.99, \yC+\hHalf+0.34) {proved};
+\node[font=\scriptsize\bfseries, text=white, align=center] at (0.83, \yC+0.41)
+  {NEW\\[-1pt]$[0,\,0.47]$};
+\node[font=\scriptsize, text=black!85, fill=openGrey, inner sep=1.2pt, align=center] at (2.986, \yC+0.41)
+  {Open:\\[-1pt]$(0.47,\,1.3399)$};
+\node[font=\scriptsize\bfseries, text=white, align=center] at (6.418, \yC+0.41)
+  {NEW proved order\\[-1pt]$[1.3399,\, 2.55]$};
+\node[font=\tiny\bfseries, text=black!85, align=center] at (9.157, \yC+0.41)
+  {self-cont.\\[-1pt]re-proof};
+\node[font=\scriptsize\bfseries, text=black!85, align=center] at (10.99, \yC+0.41)
+  {proved\\[-1pt]\tiny $\to \infty$};
+\fill[white] (\xZero, \yC+0.41) circle (4.5pt);
+\filldraw[fill=xyAccent, draw=black, line width=0.8pt] (\xZero, \yC+0.41) circle (3.1pt);
+\node[anchor=east, font=\tiny, text=black!75] at (-0.12, \yC+\hHalf+\hOne+0.17) {$S \ge \frac{3}{2}$};
+\node[anchor=east, font=\tiny, text=black!75] at (-0.12, \yC+\hHalf+0.17) {$S = 1$};
+\node[anchor=east, font=\scriptsize\bfseries] at (-0.12, \yC+0.41) {$S = \frac{1}{2}$};
+\node[anchor=east, align=right, font=\scriptsize, inner sep=0pt] at (-1.15, \yC+0.75) {%
+  \textbf{(c) This paper}\\[1.5pt]
+  Theorems~\ref{thm:intervals} \& \ref{thm:tail}\\[1pt]
+  {\tiny($S = 1/2$)}%
+};
+
+\draw[black!45, dashed, line width=0.55pt] (\xIso, 0.00) -- (\xIso, \yC);
+\draw[black!45, dashed, line width=0.55pt] (\xIso, \yC+\stageH) -- (\xIso, \yB);
+\draw[black!45, dashed, line width=0.55pt] (\xIso, \yB+\stageH) -- (\xIso, \yA);
+\draw[black!45, dotted, line width=0.55pt] (\xONT, 0.00) -- (\xONT, \yC);
+\draw[black!45, dotted, line width=0.55pt] (\xONT, \yC+\hHalf) -- (\xONT, \yB);
+\draw[newProved!80!black, dotted, line width=0.6pt] (\xEP, 0.00) -- (\xEP, \yC);
+\draw[newProved!80!black, dotted, line width=0.6pt] (\xEA, 0.00) -- (\xEA, \yC);
+
+\draw[black!90, line width=0.7pt] (\xZero, 0.00) -- (\xMax, 0.00);
+\draw[black!90, line width=0.7pt, ->] (\xInfL, 0.00) -- (\xInfR+0.15, 0.00);
+\draw[black!85, line width=0.65pt] (9.98, -0.10) -- (10.08, 0.10);
+\draw[black!85, line width=0.65pt] (10.09, -0.10) -- (10.19, 0.10);
+
+\foreach \val in {0.00, 3.30, 4.95, 6.60, 9.90} {
+  \draw[black!90, line width=0.6pt] (\val, 0.00) -- (\val, -0.11);
+}
+\draw[newProved!90!black, line width=0.75pt] (\xEP, 0.00) -- (\xEP, -0.14);
+\draw[newProved!90!black, line width=0.75pt] (\xEA, 0.00) -- (\xEA, -0.14);
+\draw[black!85, line width=0.65pt] (\xONT, 0.00) -- (\xONT, -0.14);
+
+\node[anchor=north, font=\scriptsize\bfseries] at (0.00, -0.15) {$0$};
+\node[anchor=north, font=\tiny, text=xyAccent!75!black] at (0.00, -0.44) {XY};
+\node[anchor=north, font=\scriptsize, text=newProved!90!black] at (\xEP, -0.15) {$\mathbf{0.47}$};
+\node[anchor=north, font=\scriptsize\bfseries] at (\xIso, -0.15) {$1$};
+\node[anchor=north, font=\tiny, text=black!75, align=center] at (\xIso, -0.43)
+  {Heisenberg\\[-1pt]($\epsilon_0 \le -0.543039$)};
+\node[anchor=north, font=\scriptsize, text=newProved!90!black] at (\xEA, -0.15) {$\mathbf{1.3399}$};
+\node[anchor=north, font=\scriptsize] at (6.60, -0.15) {$2$};
+\node[anchor=north, font=\scriptsize, text=black!85] at (\xONT, -0.15) {$2.55$};
+\node[anchor=north, font=\scriptsize] at (9.90, -0.15) {$3$};
+\node[anchor=north, font=\scriptsize] at (10.99, -0.15) {$\Delta \to \infty$};
+
+\node[anchor=north, font=\footnotesize] at (4.95, -1.08)
+  {XXZ anisotropy $\Delta$ in $H_\Delta = \sum_{\langle u,v\rangle}(S_u^x S_v^x + S_u^y S_v^y + \Delta S_u^z S_v^z)$ ($S_u^\alpha = \sigma_u^\alpha/2$ for $S = 1/2$)};
+
+\end{tikzpicture}
+\caption{Three-stage chronological progression of rigorous zero-temperature long-range N\'eel order in the two-dimensional honeycomb XXZ antiferromagnet across spin tiers $S \ge 3/2$, $S = 1$, and $S = 1/2$ along a shared anisotropy axis $\Delta \in [0,\infty)$ (linear scale on $[0,3]$ with continuation to $\infty$). \textbf{(a)}~AKLT~\cite{AKLT1988} proved order at $\Delta = 1$ for $S \ge 3/2$. \textbf{(b)}~Ozeki, Nishimori, and Tomita~\cite{ONT1989} extended order to all $S \ge 1$ and $\Delta \ge 0$, and for $S = 1/2$ to $\Delta > 2.55$, leaving $[0,2.55]$ open for $37$ years. \textbf{(c)}~Theorems~\ref{thm:intervals}--\ref{thm:tail} newly prove $S = 1/2$ order on $[0,0.47]$ (settling the quantum XY point $\Delta = 0$) and $[1.3399,2.55]$ (bold green), while giving a self-contained re-proof on $(2.55,\infty)$ (pale green framed in bold green), shrinking the open gap by nearly two-thirds to $(0.47,1.3399)$. At $\Delta = 1$, order remains open while Theorem~\ref{thm:strip} certifies $\epsilon_0(1) \le -0.543039$ (exact $20$-digit ceiling in Table~\ref{tab:strips}).}
+\label{fig:timeline}
+\end{figure}
+
+\begin{table}[t!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.40cm}>{\raggedright\arraybackslash}p{5.55cm}>{\raggedright\arraybackslash}p{6.55cm}@{}}
+\toprule
+\textbf{2D Honeycomb Regime} & \textbf{Sharpest Prior Rigorous Result} & \textbf{Proved in This Paper} \\
+\midrule
+Quantum XY ($\Delta = 0$) &
+$S \ge 1$ \cite{ONT1989} (revisited for $S \ge 2$ in \cite{WWO2023}). $S = 1/2$ \textbf{open}. &
+\textbf{$S = 1/2$ proved:} $m_X^2(0) > 1/100$ via $3$-layer circuit \& $6$-site rational certificate (Theorem~\ref{thm:intervals}). \\[2pt]
+Easy-plane XXZ ($\Delta \in [0, 1)$) &
+$S \ge 1$ \cite{ONT1989}. $S = 1/2$ \textbf{open} on all of $[0, 1)$. &
+\textbf{$S = 1/2$ proved} across the continuous interval $\Delta \in [0, 47/100] = [0, 0.47]$ (Theorem~\ref{thm:intervals}). \\[2pt]
+Easy-axis XXZ ($\Delta > 1$) &
+$S = 1/2$ proved only for $\Delta > 2.55$ \cite{ONT1989}; $(1, 2.55]$ \textbf{open}. &
+\textbf{$S = 1/2$ newly proved} on $[1.3399, 2.55]$ with a self-contained re-proof on $(2.55, \infty)$ (Theorems~\ref{thm:intervals}--\ref{thm:tail}). \\[2pt]
+Isotropic Heisenberg ($\Delta = 1$) &
+$S \ge 3/2$ \cite{AKLT1988}; $S \ge 1$ \cite{ONT1989}. $S = 1/2$ \textbf{open}. &
+\textbf{$S = 1/2$ order remains open.} We prove structural barriers (Propositions~\ref{prop:nogo}, \ref{prop:h6}) and certify negative diagnostic dual floors down to $m_Z^2(1) \ge -0.01504$ (Section~\ref{sec:iso}). \\[2pt]
+Energy upper bound ($S = 1/2$, $\Delta = 1$) &
+Elementary disjoint 6-site hexagons give $-0.467129$; QMC ($-0.544545(195)$ per site from $-0.36303(13)$ per bond \cite{Low2009}) and iPEPS \cite{Lukin2023,Yang2026} are uncertified. &
+\textbf{Certified:} $\epsilon_0(1) \le -0.54303921576240337590$ (within $0.28\%$ of the QMC central estimate), plus exact affine ceilings on $[0, 1]$ and $[1, \infty)$ (Theorem~\ref{thm:strip}). \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{Comparison of prior rigorous zero-temperature bounds on the two-dimensional honeycomb XXZ antiferromagnet (left) with the results proved in this paper (right).}
+\label{tab:comparison}
+\end{table}
+
+\subsection{Lattice Geometry, Hamiltonian, and Order Parameter}\label{subsec:model}
+
+Let $\Lambda = \Lambda_A \cup \Lambda_B$ denote the infinite two-dimensional bipartite honeycomb lattice ($z = 3$). With unit nearest-neighbor bond vectors
+\[
+  \bm{\delta}_0 = (1, 0), \qquad \bm{\delta}_1 = \left(-\tfrac{1}{2}, \tfrac{\sqrt{3}}{2}\right), \qquad \bm{\delta}_2 = \left(-\tfrac{1}{2}, -\tfrac{\sqrt{3}}{2}\right),
+\]
+and Bravais primitive vectors $\mathbf{a}_1 = \bm{\delta}_0 - \bm{\delta}_1 = (\frac{3}{2}, -\frac{\sqrt{3}}{2})$ and $\mathbf{a}_2 = \bm{\delta}_0 - \bm{\delta}_2 = (\frac{3}{2}, \frac{\sqrt{3}}{2})$, the sites of unit cell $(i, j) \in \mathbb{Z}^2$ are $A(i,j) = i\mathbf{a}_1 + j\mathbf{a}_2$ and $B(i,j) = i\mathbf{a}_1 + j\mathbf{a}_2 + \bm{\delta}_0$. Each $A(i,j)$ is bonded to $B(i,j)$, $B(i-1,j)$, and $B(i,j-1)$.
+
+To each site $u \in \Lambda$ we associate a spin-$1/2$ algebra generated by $X_u := S_u^x = \sigma_u^x/2$, $Y_u := S_u^y = \sigma_u^y/2$, and $Z_u := S_u^z = \sigma_u^z/2$, satisfying $X_u^2 = Y_u^2 = Z_u^2 = \frac{1}{4}$ (Pauli operators are always written explicitly as $\sigma_u^x, \sigma_u^y, \sigma_u^z$). For anisotropy $\Delta \ge 0$, the antiferromagnetic XXZ Hamiltonian is
+\begin{equation}\label{eq:ham}
+  H_\Delta = \sum_{\langle u, v\rangle} h_{uv}(\Delta), \qquad h_{uv}(\Delta) = X_u X_v + Y_u Y_v + \Delta Z_u Z_v,
+\end{equation}
+where each nearest-neighbor bond $\langle u, v\rangle$ is counted once. The Hamiltonian~\eqref{eq:ham} has $U(1)$ spin-rotation symmetry about the $z$-axis, $\mathbb{Z}_2$ spin-flip symmetry $(X, Y, Z) \mapsto (X, -Y, -Z)$, full $SU(2)$ symmetry at $\Delta = 1$, and reduces to the quantum XY antiferromagnet at $\Delta = 0$.
+
+Fix an ordering spin component $a \in \{X, Z\}$ with coupling $g = 1$ (for $a = X$, easy-plane $\Delta \le 1$) or $g = \Delta > 0$ (for $a = Z$, easy-axis $\Delta \ge 1$), and write $O_u^{(a)} := X_u$ (for $a = X$) or $Z_u$ (for $a = Z$). Write $\eta_u = +1$ for $u \in \Lambda_A$ and $\eta_u = -1$ for $u \in \Lambda_B$, define the staggered spin $\tau_u = \eta_u O_u^{(a)}$, the honeycomb adjacency operator $(Ah)_u = \sum_{v \sim u} h_v$, and the graph Laplacian $K = 3I - A$.
+
+Let $\omega$ be any translation- and spin-symmetry-preserving thermodynamic ground state obtained as a weak-$*$ limit of normalized finite-volume symmetric ground-state projections $\rho_N$ on growing periodic domains $\Lambda_N$ with F\o lner fundamental cells ($|\partial\Lambda_N|/N \to 0$; for instance, $C_{6v}$-symmetric rhombic tori or zero-twist rectangular tori $\Lambda_{M,T}$; see Remark~\ref{rem:firewall}). In the thermodynamic limit, $\omega$ satisfies exact stationarity $\omega([H_\Delta, O]) = 0$ and perturbative positivity $\omega(O^\dagger[H_\Delta, O]) \ge 0$ for every local operator $O$, as well as $\frac{1}{3}\sum_{\alpha=0}^2 \omega(h_{u, u+\bm{\delta}_\alpha}) = \frac{2}{3}\epsilon_0(\Delta)$ for $u \in \Lambda_A$ (and $\omega(h_{uv}) = \frac{2}{3}\epsilon_0(\Delta)$ on every bond when $\omega$ is $C_3$-invariant), where $\epsilon_0(\Delta)$ is the thermodynamic ground-state energy per site. The per-component squared N\'eel order parameter is defined as the per-site acoustic atom contribution at $\mathbf{k} = \mathbf{0}$ of the infinite-volume equal-time staggered structure factor, equivalently the growing-box limit taken after the thermodynamic state limit:
+\begin{equation}\label{eq:orderparam}
+  m_a^2(\omega) := \lim_{R\to\infty} \frac{1}{|B_R|^2}\,\omega\!\left(\left(\sum_{u\in B_R} \tau_u\right)^2\right),
+\end{equation}
+where $B_R$ is the graph ball of radius $R$ centered at $u_0 = A(0, 0)$. At $\Delta = 1$, $SU(2)$ symmetry gives $m_{\Neel}^2 = 3m_X^2 = 3m_Z^2$.
+
+To verify existence of~\eqref{eq:orderparam} and pass directly from $m_a^2(\omega) > 0$ to spontaneous symmetry breaking without exchanging limits, pass to the ground-state GNS representation $(\mathcal{H}_\omega, \Omega, H_{\GNS} \ge 0)$ and set $D_0 := \frac{1}{2}(\tau_{A(0,0)} + \tau_{B(0,0)})$ and $M_R := \frac{1}{|B_R|}\sum_{u\in B_R} \tau_u$. Because $B_R$ is a F\o lner ball sequence ($|\partial B_R|/|B_R| = O(R^{-1})$), replacing $B_R$ by complete Bravais unit cells incurs an $O(R^{-1})$ norm error; by the translation mean ergodic theorem, $M_R\Omega \to \psi := P_{\mathrm{inv}} D_0\Omega$ strongly in $\mathcal{H}_\omega$, proving existence of~\eqref{eq:orderparam} with $\|\psi\|^2 = m_a^2(\omega)$ (which by F\o lner normalization and dominated convergence against the finite static spectral measure equals the per-site acoustic atom contribution at $\mathbf{k} = \mathbf{0}$ of Theorem~\ref{thm:stieltjes}(2)). Because $H_\Delta$ is finite-range and $M_R^\dagger = M_R$, stationarity gives $\|H_{\GNS}^{1/2} M_R\Omega\|^2 = \frac{1}{2}\omega([M_R, [H_\Delta, M_R]]) = O(|B_R|^{-1}) \to 0$, so closedness of $H_{\GNS}^{1/2}$ forces $\psi \in \ker H_{\GNS}$. The exact spin-flip symmetry of $H_\Delta$ and $\omega$ negating $O_u^{(a)}$ ($R_z(\pi)$ for $a = X$; $R_x(\pi)$ for $a = Z$) fixes $\Omega$ and negates $D_0$ and $\psi$, giving $\langle\Omega, \psi\rangle = 0$ and $\langle\Omega, D_0\Omega\rangle = \langle\psi, D_0\psi\rangle = 0$ while $\langle D_0\Omega, \psi\rangle = \|\psi\|^2 = m_a^2(\omega)$. Hence, whenever $m_a^2(\omega) > 0$, the normalized translation-invariant ground vectors $\Psi_\pm := (\Omega \pm \psi)/\sqrt{1 + m_a^2(\omega)} \in \ker H_{\GNS}$ define symmetry-breaking infinite-volume ground states with opposite nonzero spontaneous staggered magnetizations $\langle\Psi_\pm, D_0\Psi_\pm\rangle = \pm\frac{2 m_a^2(\omega)}{1 + m_a^2(\omega)}$ (see also Koma and Tasaki~\cite{KT1993a,KT1993b,KT1994} and Tasaki~\cite{Tasaki2019,Tasaki2020} for the finite-volume tower-of-states framework).
+
+\subsection{Organization of the Paper}\label{subsec:org}
+Section~\ref{sec:gdom} proves bulk Gaussian domination on the honeycomb lattice one bond orientation at a time (Theorem~\ref{thm:gdom}), bypassing the finite-torus obstruction of Remark~\ref{rem:torus}. Section~\ref{sec:kraus} extracts the two-band momentum-space infrared bound directly in the thermodynamic limit via trace-preserving random local Kraus channels (Theorem~\ref{thm:kraus}) and proves the $C_{6v}$-averaging reduction (Lemma~\ref{lem:c6v}). Section~\ref{sec:bloch} develops two-band Bloch diagonalization, the exact $J = 3$ Stieltjes factorization (Theorem~\ref{thm:stieltjes}), the all-order even-$J$ Stieltjes no-go theorem (Proposition~\ref{prop:nogo}), and the classification of band-diagonal two-dimensional momentum weights (Proposition~\ref{prop:weights}). Section~\ref{sec:strip} proves the thermodynamic variational energy theorem for brick-wall strip-MPS coupled by Cayley seam circuits (Theorem~\ref{thm:strip}) and presents our certified width-$10$ bounds. Section~\ref{sec:lro} combines these ingredients to prove continuous-interval long-range order across $[0, 0.47] \cup [1.3399, \infty)$ (Theorems~\ref{thm:intervals} and~\ref{thm:tail}). Section~\ref{sec:iso} reports our exact $\Delta = 1$ bootstrap bounds, two-sided hexagon excitation brackets, and structural diagnosis. Section~\ref{sec:discussion} discusses open problems and conjectures. Technical norm-tracking proofs, validated quadrature formulas, and the verification guide for the mandatory four-file archival supplement appear in Appendices~\ref{app:contraction}--\ref{app:verify}.
+
+\section{Per-Direction Reflection Positivity and Bulk Gaussian Domination}\label{sec:gdom}
+
+For any real site field $h = (h_u)_{u\in\Lambda}$, because nearest neighbors lie on opposite sublattices and $(O_u^{(a)})^2 = \frac{1}{4}$, each shifted $a$-bond satisfies
+\[
+  \frac{g}{2}\big((\tau_u - h_u) - (\tau_v - h_v)\big)^2 - \frac{g}{4}
+  = g O_u^{(a)} O_v^{(a)} - g(\tau_u - \tau_v)(h_u - h_v) + \frac{g}{2}(h_u - h_v)^2.
+\]
+Summing over bonds gives the perturbed Hamiltonian
+\begin{equation}\label{eq:hpert}
+  H_\Delta(h) = H_\Delta - g(\tau, K h) + \frac{g}{2}(h, K h), \qquad (h, K h) = \sum_{\langle u, v\rangle}(h_u - h_v)^2,
+\end{equation}
+where site inner products carry no volume divisor.
+
+\begin{remark}[Finite-torus obstruction to simultaneous $C_3$ and zero-twist RP]\label{rem:torus}
+The vertical mirror lines $x = \frac{1}{2} + \frac{3}{2}n$ ($n \in \mathbb{Z}$) bisect exclusively $\bm{\delta}_0$-bonds and map $A(i, j) \leftrightarrow B(n - j, n - i)$; rotating by $\pm 120^\circ$ yields the mirror families for $\bm{\delta}_1$- and $\bm{\delta}_2$-bonds. In any $C_3$-symmetric period lattice $\mathcal{P}$ (such as a rhombic quotient $\Lambda/(L\mathbf{a}_1\mathbb{Z} + L\mathbf{a}_2\mathbb{Z})$ or the $C_6$-symmetric $\sqrt{3}\times\sqrt{3}$ supercell), because $\mathcal{P}$ has finite index in the Bravais lattice (which contains $\mathbf{a}_1 + \mathbf{a}_2 = (3, 0)$), $\mathcal{P}$ contains a shortest nonzero purely normal period $\mathbf{v} = (L_{\mathrm{norm}}, 0) \in \mathcal{P}$. Rotating $\mathbf{v}$ by $120^\circ$ produces a period $\mathbf{v}' = (-\frac{1}{2}L_{\mathrm{norm}}, \frac{\sqrt{3}}{2}L_{\mathrm{norm}}) \in \mathcal{P}$ whose normal projection has length $\frac{1}{2}L_{\mathrm{norm}}$, strictly smaller than $L_{\mathrm{norm}}$. The pure tangential vector $(0, \frac{\sqrt{3}}{2}L_{\mathrm{norm}})$ cannot lie in $\mathcal{P}$ (else subtracting it from $\mathbf{v}'$ would put $(-\frac{1}{2}L_{\mathrm{norm}}, 0) \in \mathcal{P}$, contradicting minimality of $L_{\mathrm{norm}}$), so the antipodal parallel mirror cut bisecting the normal circle misses the bond partners on the second cut by a nonzero tangential shift, and no single finite torus admits simultaneous zero-twist reflection-positive cuts in all three bond orientations. (This finite-torus obstruction does not preclude the coexistence of $C_{6v}$ symmetry and the infrared bound in infinite-volume states established in Theorem~\ref{thm:kraus} and Lemma~\ref{lem:c6v}.)
+\end{remark}
+
+We bypass this obstruction by applying reflection positivity one bond orientation at a time on zero-twist rectangular tori (Figure~\ref{fig:geometry}(a)) and passing through the bulk energy density.
+
+\begin{theorem}[Bulk Gaussian Domination on the Honeycomb Lattice]\label{thm:gdom}
+For every $\Delta \ge 0$, $a \in \{X, Z\}$ ($g = 1$ or $g = \Delta > 0$), and every periodic real site field $h : \Lambda \to \mathbb{R}$, the thermodynamic ground-state energy per site $e_0(h) := \lim_{|\Lambda_n|\to\infty} \frac{1}{|\Lambda_n|} E_0(\Lambda_n, H_\Delta(h))$ satisfies
+\begin{equation}\label{eq:gdom}
+  e_0(h) \ge e_0(0) = \epsilon_0(\Delta).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $p(h) := -e_0(h)$. For any fixed periodic field $h$, standard subadditivity and box-tiling with seam-bond norm control show that $p(h)$ exists and is independent of regular box shape and boundary conditions, and that on a period-compatible torus the energy per site differs from $-p(h)$ by $O(1/\text{linear size})$.
+
+\smallskip\noindent\textit{Step 1 (Zero-twist rectangular torus and strip inequality).}
+Fix one bond orientation, without loss of generality $\bm{\delta}_0$, and consider the rectangular torus $\Lambda_{M,T} := \Lambda / (M(\mathbf{a}_1 + \mathbf{a}_2)\mathbb{Z} + T(\mathbf{a}_1 - \mathbf{a}_2)\mathbb{Z})$ with orthogonal periods $(3M, 0)$ and $(0, \sqrt{3}T)$. Along the $\bm{\delta}_0$-direction, $\Lambda_{M,T}$ consists of $2M$ elementary strips of width $\frac{3}{2}$ bounded by vertical mirror lines $x = \frac{1}{2} + \frac{3}{2}n$ ($n = 0, \dots, 2M - 1$). Reflection $r$ across any mirror line $x = \frac{1}{2} + \frac{3}{2}n_0$ pairs it with the antipodal mirror line $x = \frac{1}{2} + \frac{3}{2}(n_0 + M)$ at exact half-period $\frac{3}{2}M$ with zero tangential shift, splitting $\Lambda_{M,T}$ into disjoint halves $\mathcal{L}$ and $\mathcal{R}$ whose crossing bonds are exclusively $\bm{\delta}_0$-bonds paired bond by bond.
+
+Define the antilinear mirror-plus-time-reversal isomorphism $\Theta : \mathcal{A}_{\mathcal{L}} \to \mathcal{A}_{\mathcal{R}}$ by $\Theta(\mathbf{S}_u) = -\mathbf{S}_{r(u)}$. Since $r$ swaps $\Lambda_A \leftrightarrow \Lambda_B$, $\Theta(\tau_u) = \tau_{r(u)}$. Up to the field-independent constant $+\beta g/4$ per crossing bond, each crossing bond $(u, r(u))$ enters $-\beta H_\Delta(h)$ as
+\[
+  -\beta\frac{g}{2}(\tau_u - h_u)^2 - \beta\frac{g}{2}\Theta\big((\tau_u - h_{r(u)})^2\big)
+  + \beta g(\tau_u - h_u)\Theta(\tau_u - h_{r(u)}) + \sum_{\nu \ne a} \beta c_\nu O_u^{(\nu)} \Theta(O_u^{(\nu)}),
+\]
+with all cross-term weights $\beta g, \beta c_\nu \ge 0$ (since $\Delta \ge 0$). Expanding $Z_\beta(h) = \Tr e^{-\beta H_\Delta(h)}$ in a Duhamel series in the crossing terms and applying Cauchy--Schwarz yields $Z_\beta(h)^2 \le Z_\beta(h^{(\mathcal{L})}) Z_\beta(h^{(\mathcal{R})})$, where $h^{(\mathcal{L})}$ (resp.\ $h^{(\mathcal{R})}$) reflects $\mathcal{L}$ (resp.\ $\mathcal{R}$) onto the other half across both cuts. Taking $\frac{1}{\beta |\Lambda_{M,T}|}\ln(\cdot)$ and letting $\beta \to \infty$ yields $p_{M,T}(h) \le \frac{1}{2}\big(p_{M,T}(h^{(\mathcal{L})}) + p_{M,T}(h^{(\mathcal{R})})\big)$.
+
+To deduce the full strip inequality for any even number $2M$ of strips, label each strip $j \in \mathbb{Z}_{2M}$ in alternating reflected coordinates (applying $r$ to odd strips so every strip is identified with a reference strip; two parallel reflections translate by $(3,0)$). Let $\Sigma$ be the finite alphabet of distinct strip profiles appearing in $h$. For any cyclic word $w = (a_1, \dots, a_{2M}) \in \Sigma^{2M}$, set
+\[
+  \Phi(w) := p_{M,T}(w) - \frac{1}{2M}\sum_{j=1}^{2M} p_{M,T}(\bar{a}_j),
+\]
+where $\bar{a}_j = (a_j, \dots, a_j)$ is the constant word from repeatedly reflecting strip $j$. By linearity of the subtracted terms, $\Phi(w) \le \frac{1}{2}(\Phi(w^{(\mathcal{L})}) + \Phi(w^{(\mathcal{R})}))$ for every antipodal cut. Among all maximizers of $\Phi$ on $\Sigma^{2M}$, pick $w^\star$ minimizing the number of unequal cyclic neighbors $n_{\neq}(w^\star) := |\{j \in \mathbb{Z}_{2M} : a_j^\star \neq a_{j+1}^\star\}|$. If $n_{\neq}(w^\star) > 0$, cut at an unequal seam $(a_k^\star \neq a_{k+1}^\star)$ and its antipodal seam (which has $n_2 \in \{0, 1\}$ disagreements). Writing $n_{\mathcal{L}}, n_{\mathcal{R}}$ for interior disagreements in the two halves gives $n_{\neq}(w^\star) = n_{\mathcal{L}} + n_{\mathcal{R}} + 1 + n_2$, while both reflections eliminate seam disagreements: $n_{\neq}(w^{\star(\mathcal{L})}) = 2n_{\mathcal{L}}$ and $n_{\neq}(w^{\star(\mathcal{R})}) = 2n_{\mathcal{R}}$. Hence
+\[
+  \frac{1}{2}\Big(n_{\neq}(w^{\star(\mathcal{L})}) + n_{\neq}(w^{\star(\mathcal{R})})\Big)
+  = n_{\mathcal{L}} + n_{\mathcal{R}} = n_{\neq}(w^\star) - (1 + n_2) < n_{\neq}(w^\star).
+\]
+Since $w^\star$ maximizes $\Phi$, both reflected copies also maximize $\Phi$, and at least one has strictly fewer disagreements than $w^\star$, a contradiction. Thus $n_{\neq}(w^\star) = 0$, so $w^\star$ is constant and $\Phi(w) \le \Phi(w^\star) = 0$. For any Bravais-periodic field $h$ with integer periods $P_1\mathbf{a}_1, P_2\mathbf{a}_2$, both $\lcm(P_1, P_2)(\mathbf{a}_1 \pm \mathbf{a}_2)$ lie in $P_1\mathbf{a}_1\mathbb{Z} + P_2\mathbf{a}_2\mathbb{Z}$, so $h$ is exactly periodic on $\Lambda_{M,T}$ whenever $M, T$ are multiples of $\lcm(P_1, P_2)$, with strip period $N_{\mathrm{st}} := 2\lcm(P_1, P_2)$. Letting $M, T \to \infty$ along multiples of $\lcm(P_1, P_2)$ gives the thermodynamic strip inequality
+\begin{equation}\label{eq:stripineq}
+  p(h) \le \frac{1}{N_{\mathrm{st}}}\sum_{j=1}^{N_{\mathrm{st}}} p\big(h_j^{(\alpha)}\big), \qquad \alpha \in \{0, 1, 2\},
+\end{equation}
+where $h_j^{(\alpha)}$ is obtained by repeatedly reflecting elementary strip $j$ normal to $\bm{\delta}_\alpha$.
+
+\smallskip\noindent\textit{Step 2 (Penalized functional and $\varepsilon \downarrow 0$).}
+For any periodic field $h$, let $D_{\mathrm{bond}}(h) := \mathrm{avg}_{\text{sites}}\sum_{v\sim u} \frac{1}{2}(h_u - h_v)^2 = D_{\mathrm{bond}}^{(0)}(h) + D_{\mathrm{bond}}^{(1)}(h) + D_{\mathrm{bond}}^{(2)}(h)$ denote the per-site mean squared bond difference decomposed by bond orientation $\alpha \in \{0, 1, 2\}$. Since each site meets $3$ bonds ($\frac{3}{2}$ bonds per site) and $\|\tau_u - \tau_v\|_\op = 1$, Cauchy--Schwarz over edges yields
+\[
+  p(h) \le p(0) + g\sqrt{\tfrac{3}{2} D_{\mathrm{bond}}(h)} - \frac{g}{2} D_{\mathrm{bond}}(h).
+\]
+Hence for every $\varepsilon > 0$, $M_\varepsilon := \sup_{h \text{ periodic}} \big(p(h) - \varepsilon D_{\mathrm{bond}}(h)\big) < \infty$. Under strip reflection normal to $\bm{\delta}_\alpha$, every $\bm{\delta}_\alpha$-bond crosses a mirror wall and becomes constant ($D_{\mathrm{bond}}^{(\alpha)}(h_j^{(\alpha)}) = 0$), while the remaining two bond orientations stay strictly interior and average exactly to $\sum_{\beta\neq\alpha} D_{\mathrm{bond}}^{(\beta)}(h)$. Averaging~\eqref{eq:stripineq} therefore gives
+\[
+  p(h) - \varepsilon D_{\mathrm{bond}}(h)
+  \le \frac{1}{N_{\mathrm{st}}}\sum_{j=1}^{N_{\mathrm{st}}}\big(p(h_j^{(\alpha)}) - \varepsilon D_{\mathrm{bond}}(h_j^{(\alpha)})\big) - \varepsilon D_{\mathrm{bond}}^{(\alpha)}(h)
+  \le M_\varepsilon - \varepsilon D_{\mathrm{bond}}^{(\alpha)}(h).
+\]
+Choosing a maximizing sequence $\{h^{(n)}\}$ with $p(h^{(n)}) - \varepsilon D_{\mathrm{bond}}(h^{(n)}) \ge M_\varepsilon - \eta_n$ ($\eta_n \downarrow 0$) forces $\varepsilon D_{\mathrm{bond}}^{(\alpha)}(h^{(n)}) \le \eta_n$ for each $\alpha \in \{0, 1, 2\}$, so $D_{\mathrm{bond}}(h^{(n)}) \le 3\eta_n/\varepsilon \to 0$. Substituting into the upper bound on $p(h^{(n)})$ gives $M_\varepsilon \le p(0)$, hence $p(h) - \varepsilon D_{\mathrm{bond}}(h) \le p(0)$ for all $\varepsilon > 0$. Letting $\varepsilon \downarrow 0$ yields $p(h) \le p(0)$, i.e., $e_0(h) \ge e_0(0)$.
+\end{proof}
+
+\section{Random Local Kraus Probes and the Zero-Mode-Free Infrared Bound}\label{sec:kraus}
+
+Standard finite-volume derivations of the Kennedy--Lieb--Shastry susceptibility bound invert $H - E_0$ on a unique finite-volume ground state before taking $|\Lambda| \to \infty$. Because Theorem~\ref{thm:gdom} controls the bulk energy density $e_0(h)$ directly, we extract the static susceptibility bound in any periodic-limit thermodynamic ground state $\omega$---without inverting $H_\Delta - E_0$ or assuming absence of zero-frequency modes---using a trace-preserving random local Kraus channel.
+
+To state the momentum-space bound cleanly, parametrize the Brillouin zone $\BZ = [-\pi, \pi]^2$ by $\mathbf{k} = (k_1, k_2)$ conjugate to Bravais cell coordinates $\mathbf{R} = (i, j) \in \mathbb{Z}^2$, with normalized measure $d\mathbf{k} = \frac{dk_1 dk_2}{(2\pi)^2}$, structure factor $f(\mathbf{k}) := 1 + e^{-ik_1} + e^{-ik_2}$, and $2\times 2$ Bloch adjacency and Laplacian matrices
+\begin{equation}\label{eq:blochK}
+  A(\mathbf{k}) = \begin{pmatrix} 0 & f(\mathbf{k}) \\ f(\mathbf{k})^* & 0 \end{pmatrix},
+  \qquad K(\mathbf{k}) = 3I_2 - A(\mathbf{k}).
+\end{equation}
+For any translation-invariant thermodynamic ground state $\omega$ with GNS representation $(\mathcal{H}_\omega, \Omega, H_{\GNS})$, let $\mu_\tau(\mathbf{k}, E)$ denote the unique $2\times 2$ positive Hermitian matrix-valued measure on $\BZ\times [0, \infty)$ normalized per Bravais unit cell by
+\[
+  \int_{\BZ\times [0,\infty)} e^{-i\mathbf{k}\cdot\mathbf{R}}\,\varphi(E)\,d\mu_{\tau,\alpha\beta}(\mathbf{k}, E)
+  = \langle \tau_{\alpha(\mathbf{0})}\Omega,\, \varphi(H_{\GNS})\,\tau_{\beta(\mathbf{R})}\Omega\rangle
+  \qquad (\alpha, \beta \in \{A, B\})
+\]
+for all $\mathbf{R} \in \mathbb{Z}^2$ and bounded continuous $\varphi : [0, \infty) \to \mathbb{C}$.
+
+\begin{theorem}[Local Variational Inequality and Two-Band Infrared Bound]\label{thm:kraus}
+Let $\omega$ be any thermodynamic ground state of $H_\Delta$ ($\Delta \ge 0$) obtained as a weak-$*$ limit of the real, translation- and spin-symmetry-invariant normalized finite-volume ground-state projections $\rho_N$ on growing periodic domains $\Lambda_N$ with F\o lner fundamental cells ($|\partial\Lambda_N|/N \to 0$). For every compactly supported real field $h : \Lambda \to \mathbb{R}$ and every local operator $B$, writing $F := (\tau, K h)$ and $\kappa := (h, K h)$:
+\begin{enumerate}
+  \item \emph{(Kraus variational inequality)}
+  \begin{equation}\label{eq:kraus}
+    \omega\big(B^\dagger[H_\Delta, B]\big) - 2g\,\mathrm{Re}\,\omega(F B) + \frac{g}{2}\kappa \ge 0,
+    \qquad |\omega(F B)|^2 \le \frac{\kappa}{2g}\,\omega\big(B^\dagger[H_\Delta, B]\big).
+  \end{equation}
+  \item \emph{(Zero-mode elimination and inverse-moment bound)} The positive spectral measure $\mu_F$ of $F$ in the GNS representation of $\omega$ has no atom at excitation energy $E = 0$ and satisfies
+  \begin{equation}\label{eq:invmom}
+    \int_0^\infty \frac{d\mu_F(E)}{E} \le \frac{\kappa}{2g}.
+  \end{equation}
+  \item \emph{(Two-band momentum-space infrared bound)} In the sense of positive $2\times 2$ matrix-valued measures on $\BZ\setminus\{\mathbf{0}\}$ (and on the optical mode at $\mathbf{k} = \mathbf{0}$),
+  \begin{equation}\label{eq:irbound}
+    2 K(\mathbf{k})\!\left[\int_0^\infty \frac{d\mu_\tau(\mathbf{k}, E)}{E}\right]\! K(\mathbf{k}) \le \frac{K(\mathbf{k})}{g}\,d\mathbf{k}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textit{Part 1.} Fix $h$, $B$, and $t > 0$, and define the two local Kraus operators
+\[
+  M_\sigma := \frac{1}{\sqrt{2}}(I + \sigma t B)(I + t^2 B^\dagger B)^{-1/2}, \qquad \sigma \in \{+1, -1\}.
+\]
+Direct expansion gives exact trace preservation: $M_+^\dagger M_+ + M_-^\dagger M_- = I$. Choose a finite periodic torus $\Lambda_N$ ($|\Lambda_N| = N$) along the defining F\o lner sequence with symmetric ground state $\rho_N$ of energy $E_0(\Lambda_N) = N e_0(0) + o(N)$. Excluding a fixed-width seam margin of width $\ge 2$ around $\partial\Lambda_N$ ($o(N)$ sites by the F\o lner property), greedy packing places a dilute Bravais array $\Gamma_N$ of $K_N \ge c_0 N$ translated copies $\{(B_r, h_r)\}_{r\in\Gamma_N}$ inside $\Lambda_N$, separated by distance exceeding $2\diam(\supp(B)\cup\supp(h)) + 4$ and disjoint from the seam margin.
+
+For each sign vector $\bm{\sigma} = (\sigma_r)_{r\in\Gamma_N} \in \{\pm 1\}^{K_N}$, let $\mathbf{M}_{\bm{\sigma}} := \prod_{r\in\Gamma_N} M_{r,\sigma_r}$ (pairwise commuting local operators), $h_{\bm{\sigma}} := t\sum_{r\in\Gamma_N} \sigma_r h_r$, and $\tilde{\rho}_{\bm{\sigma}} := \mathbf{M}_{\bm{\sigma}} \rho_N \mathbf{M}_{\bm{\sigma}}^\dagger$ with trace $p_{\bm{\sigma}} := \Tr(\tilde{\rho}_{\bm{\sigma}})$, so $\sum_{\bm{\sigma}} p_{\bm{\sigma}} = 1$. Extending $h_{\bm{\sigma}}$ periodically to $\Lambda$ with cell $\Lambda_N$ and tiling copies of the finite-torus ground state of $H_{\Lambda_N}(h_{\bm{\sigma}})$, all cut or restored seam bonds lie where $h_{\bm{\sigma}} = 0$ and have operator norm bounded by a constant $C(\Delta)$ independent of $\bm{\sigma}, t, h, N$. By Theorem~\ref{thm:gdom}, $e_0(h_{\bm{\sigma}}) \ge e_0(0)$, so $E_0(\Lambda_N, H_{\Lambda_N}(h_{\bm{\sigma}})) \ge N e_0(0) - C(\Delta)|\partial\Lambda_N|$. Applying the variational principle to $\tilde{\rho}_{\bm{\sigma}}$ and summing over $\bm{\sigma} \in \{\pm 1\}^{K_N}$, since $\sum_{\bm{\sigma}} p_{\bm{\sigma}} = 1$, the boundary cost is paid only once:
+\[
+  \sum_{\bm{\sigma}\in\{\pm 1\}^{K_N}} \Tr\big(\tilde{\rho}_{\bm{\sigma}} H_{\Lambda_N}(h_{\bm{\sigma}})\big)
+  \ge \Tr(\rho_N H_{\Lambda_N}) - C(\Delta)|\partial\Lambda_N| - o(N).
+\]
+On the left-hand side, each bond meets at most one local channel $r \in \Gamma_N$, and all other channels $r' \neq r$ trace out identically by $\sum_{\sigma_{r'}=\pm 1} M_{r',\sigma_{r'}}^\dagger M_{r',\sigma_{r'}} = I$; likewise each source $-gt\sigma_r F_r$ couples only to channel $r$. Subtracting $\Tr(\rho_N H_{\Lambda_N})$, using Bravais translation invariance of $\rho_N$, dividing by $K_N \ge c_0 N$, and sending $N \to \infty$ at fixed $t > 0$ yields
+\[
+  \sum_{\sigma=\pm 1} \omega\!\left(M_\sigma^\dagger\!\left(H_{\mathrm{loc}} - g t \sigma F + \frac{g}{2} t^2 \kappa\right)\! M_\sigma\right) - \omega(H_{\mathrm{loc}}) \ge 0,
+\]
+where $H_{\mathrm{loc}}$ sums all bonds meeting $\supp(B)\cup\supp(h)$. Expanding $(I + t^2 B^\dagger B)^{-1/2} = I - \frac{1}{2} t^2 B^\dagger B + O(t^4)$ to order $t^2$, the $H_{\mathrm{loc}}$ channel gives $t^2 \omega(B^\dagger H_{\mathrm{loc}} B - \frac{1}{2}\{B^\dagger B, H_{\mathrm{loc}}\}) = t^2\omega(B^\dagger[H_\Delta, B])$ by stationarity $\omega([H_\Delta, B^\dagger B]) = 0$, the signed source gives $-2gt^2\mathrm{Re}\,\omega(FB)$, and the scalar term gives $+\frac{g}{2}t^2\kappa$. Dividing by $t^2$ and letting $t \downarrow 0$ proves the first inequality in~\eqref{eq:kraus}; replacing $B \mapsto \zeta B$ ($\zeta \in \mathbb{C}$) and optimizing gives the second.
+
+\smallskip\noindent\textit{Part 2.} If $F$ is supported on $k_0$ sites, expanding $\ad_{H_\Delta}^n F$ as nested bond commutators enlarges support by at most $1$ site per step, meeting at most $3(k_0 + j)$ bonds at step $j$, so $\|\ad_{H_\Delta}^n F\|_\op \le C(\Delta)^n (n + k_0)!\,\|F\|_\op$. Hence
+\[
+  \int_0^\infty E^{2n}\,d\mu_F(E) = \omega\big((\ad_{H_\Delta}^n F)^\dagger(\ad_{H_\Delta}^n F)\big)
+  \le C(\Delta)^{2n}\big((n + k_0)!\big)^2 \|F\|_\op^2.
+\]
+By Stirling's formula, $((n + k_0)!)^2/(2n)! = O(4^{-n} n^{2k_0 + 1/2})$, so $\int_0^\infty e^{\alpha E}\,d\mu_F(E) < \infty$ for all $|\alpha| < 2/C(\Delta)$. For any real polynomial $p$, setting $B = p(\ad_{H_\Delta})F$ in Part~1 gives
+\[
+  \left|\int_0^\infty p(E)\,d\mu_F(E)\right|^2 \le \frac{\kappa}{2g}\int_0^\infty E\,p(E)^2\,d\mu_F(E).
+\]
+By the Riesz representation theorem on the closure of polynomials in $L^2(E\,d\mu_F)$, there exists $\rho \in L^2(E\,d\mu_F)$ with $\|\rho\|_{L^2(E\,d\mu_F)}^2 \le \frac{\kappa}{2g}$ such that $\int p\,d\mu_F = \int p\,\rho E\,d\mu_F$ for every polynomial $p$. By Cauchy--Schwarz, the signed measure $\nu := d\mu_F - \rho E\,d\mu_F$ has a finite exponential moment near $0$; since all its polynomial moments vanish, its bilateral Laplace transform vanishes identically near $0$, forcing $\nu \equiv 0$. Thus $d\mu_F = \rho E\,d\mu_F$, which implies $\mu_F(\{0\}) = 0$ and $\int_0^\infty E^{-1}\,d\mu_F(E) = \int_0^\infty \rho^2 E\,d\mu_F(E) \le \frac{\kappa}{2g}$.
+
+\smallskip\noindent\textit{Part 3.} Fix a sublattice polarization vector $c = (c_A, c_B)^T \in \mathbb{C}^2$, set $h_L^{\mathbb{C}}(\mathbf{R}, \alpha) := \chi_L(\mathbf{R}) c_\alpha e^{i\mathbf{k}\cdot\mathbf{R}}$ ($\alpha \in \{A, B\}$) supported on a box of $|\Lambda_L^{\mathrm{cell}}|$ Bravais unit cells, and apply~\eqref{eq:invmom} separately to its real and imaginary parts $\mathrm{Re}\,h_L^{\mathbb{C}}$ and $\mathrm{Im}\,h_L^{\mathbb{C}}$. Add the two inequalities using reality of the spectral kernel, lower-bound $E^{-1}$ by the bounded continuous truncation $\min(n, E^{-1})$ (set to $n$ at $E = 0$), divide by the Bravais-cell count $|\Lambda_L^{\mathrm{cell}}|$ as $L \to \infty$ (noting that $(K h_L^{\mathbb{C}})^\wedge(\mathbf{q}) = K(\mathbf{q})\widehat{\chi_L}(\mathbf{q} - \mathbf{k})c$ holds identically on $\Lambda$, so the box-averaged expectation is an exact Fej\'er convolution with zero real-space boundary error) to integrate against nonnegative continuous momentum test functions via translation invariance and Bochner's theorem, and send $n \to \infty$ monotonically. Cross-polarization terms between $\cos(\mathbf{k}\cdot\mathbf{R})$ and $\sin(\mathbf{k}\cdot\mathbf{R})$ cancel because $X_u, Z_u$, and all bond terms $X_u X_v, Z_u Z_v, Y_u Y_v = -\frac{1}{4}(i\sigma_u^y)(i\sigma_v^y)$ are real symmetric in the $Z$-eigenbasis, making $H_\Delta$ and $\rho_N$ real symmetric. Adding the real and imaginary fields combines the two half-weight real fields via $\mathrm{Re}(z)^2 + \mathrm{Im}(z)^2 = |z|^2$ into $c^\dagger K(\mathbf{k}) c / (2g)$ per cell on the right-hand side; multiplying both sides by $2$ yields~\eqref{eq:irbound}. Inverting $K(\mathbf{k})$ away from $\ker K(\mathbf{0}) = \mathrm{span}\{(1, 1)^T\}$ controls the entire Brillouin zone and the optical mode at $\mathbf{k} = \mathbf{0}$, leaving the uniform staggered acoustic mode at $\mathbf{k} = \mathbf{0}$ as the sole possible singular atom.
+\end{proof}
+
+\begin{lemma}[$C_{6v}$-Averaging Reduction]\label{lem:c6v}
+Let $\omega$ be any translation- and spin-symmetry-preserving periodic-limit thermodynamic ground state of $H_\Delta$, and let $C_{6v}$ be the $12$-element point-group stabilizer of the hexagon $H^\star := \{A(0,0), B(0,0), A(0,1), B(-1,1), A(-1,1), B(-1,0)\}$ incident to $u_0 = A(0, 0)$. Define $\bar{\omega}(O) := \frac{1}{|C_{6v}|}\sum_{\gamma\in C_{6v}} \omega(\gamma\cdot O)$. Then:
+\begin{enumerate}
+  \item $\bar{\omega}$ is translation-, $C_{6v}$-, and spin-symmetry-preserving, satisfies exact ground-state stationarity, perturbative positivity, $\bar{\omega}(h_{uv}) = \frac{2}{3}\epsilon_0(\Delta)$ identically on every nearest-neighbor bond, and the two-band infrared bound of Theorem~\ref{thm:kraus} (Eqs.~\eqref{eq:kraus}--\eqref{eq:irbound}).
+  \item The squared N\'eel order parameter is unchanged: $m_a^2(\bar{\omega}) = m_a^2(\omega)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every $\gamma \in C_{6v}$ is a lattice automorphism commuting with $H_\Delta$ and $K$ and satisfying $\gamma(\tau_u) = \eta_\gamma \tau_{\gamma(u)}$ for a global sublattice-parity sign $\eta_\gamma \in \{+1, -1\}$. Hence each rotated state $\gamma\omega$ is a real, translation- and spin-symmetric ground state obeying the first linear inequality of Theorem~\ref{thm:kraus}(1) for every fixed compactly supported $(h, B)$ (replacing $h \mapsto \eta_\gamma \gamma h$ leaves $(h, Kh)$ invariant). Averaging that linear inequality over $\gamma \in C_{6v}$ yields~\eqref{eq:kraus} directly for $\bar{\omega}$, from which~\eqref{eq:invmom}--\eqref{eq:irbound} follow verbatim by Parts~2--3 of Theorem~\ref{thm:kraus}, while enforcing full $C_{6v}$ isotropy.
+
+For~(2), set $T_R := \sum_{u\in B_R}\tau_u$ and $T_R^{(\gamma)} := \sum_{u\in B_R(\gamma(u_0))}\tau_u$. Because $\gamma(T_R) = \eta_\gamma T_R^{(\gamma)}$ and $\eta_\gamma^2 = 1$, we have $\gamma(T_R^2) = (T_R^{(\gamma)})^2$. Since $u_0 \in H^\star$ implies graph distance $\mathrm{dist}(u_0, \gamma(u_0)) \le 3$, the symmetric difference $B_R(\gamma(u_0)) \triangle B_R(u_0)$ lies inside $B_{R+3}\setminus B_{R-3}$ of cardinality $O(R)$ (two-step moves on $\Lambda_A$ generate the triangular lattice, so $|B_R| = \Theta(R^2)$). With $\|T_R^{(\gamma)} - T_R\|_\op \le \frac{1}{2}|B_R(\gamma(u_0))\triangle B_R(u_0)| = O(R)$ and $\|T_R\|_\op, \|T_R^{(\gamma)}\|_\op \le \frac{1}{2}|B_R|$,
+\begin{align*}
+  \left|\frac{\omega\big(\gamma(T_R^2)\big) - \omega(T_R^2)}{|B_R|^2}\right|
+  &\le \frac{\|T_R^{(\gamma)} - T_R\|_\op\big(\|T_R^{(\gamma)}\|_\op + \|T_R\|_\op\big)}{|B_R|^2} \\
+  &\le \frac{|B_R(\gamma(u_0))\triangle B_R(u_0)|}{2|B_R|} = O(R^{-1}) \longrightarrow 0.
+\end{align*}
+Thus $\lim_{R\to\infty}\omega(\gamma(T_R^2))/|B_R|^2 = m_a^2(\omega)$ for every $\gamma \in C_{6v}$, and averaging over $\gamma \in C_{6v}$ gives $m_a^2(\bar{\omega}) = m_a^2(\omega)$.
+\end{proof}
+
+By Lemma~\ref{lem:c6v}, every lower bound on $m_a^2(\bar{\omega})$ proved in Theorems~\ref{thm:intervals} and~\ref{thm:tail} using $C_{6v}$ symmetry holds immediately for every translation- and spin-symmetric periodic-limit thermodynamic ground state $\omega$, including limits along rectangular tori $\Lambda_{M,T}$.
+
+\section{Two-Band Bloch Structure, Stieltjes Parity, and Band-Diagonal Weights}\label{sec:bloch}
+
+From~\eqref{eq:blochK}, $|f(\mathbf{k})|^2 = 3 + 2\cos k_1 + 2\cos k_2 + 2\cos(k_1 - k_2) \in [0, 9]$, and $K(\mathbf{k}) = 3I_2 - A(\mathbf{k})$ has orthonormal eigenvectors $v_s(\mathbf{k}) = \frac{1}{\sqrt{2}}\big(1, s f(\mathbf{k})^*/|f(\mathbf{k})|\big)^T$ ($s \in \{+1, -1\}$, arbitrary orthonormal basis at the Dirac points $f(\mathbf{k}) = 0$). Writing $y_s(\mathbf{k}) := s|f(\mathbf{k})|/3 \in [-1, 1]$ ($s = +1$ acoustic/N\'eel branch with $y_+(\mathbf{0}) = +1$; $s = -1$ optical/uniform branch with $y_-(\mathbf{0}) = -1$), the eigenvalues of $K(\mathbf{k})$ are $3(1 - y_s(\mathbf{k}))$.
+
+Theorem~\ref{thm:kraus}(3) yields the two-band infrared susceptibility bounds
+\begin{equation}\label{eq:chi}
+  m_{-1}^{(s)}(\mathbf{k}) := \int_0^\infty \frac{d\mu_s(\mathbf{k}, E)}{E} \le \frac{\bar{\chi}_s(\mathbf{k})}{2},
+  \qquad \bar{\chi}_s(\mathbf{k}) = \frac{1}{3g\big(1 - y_s(\mathbf{k})\big)},
+\end{equation}
+where $d\mu_s(\mathbf{k}, E) := v_s(\mathbf{k})^\dagger d\mu_\tau(\mathbf{k}, E) v_s(\mathbf{k})$ is the scalar band-projected spectral measure. Denoting nearest-neighbor correlations in a $C_{6v}$-invariant ground state by $c_X = \omega(X_u X_v) = \omega(Y_u Y_v)$ and $c_Z = \omega(Z_u Z_v)$ (so $\epsilon_0(\Delta) = \frac{3}{2}(2c_X + \Delta c_Z)$), evaluating the double commutator $D_a^{(s)}(\mathbf{k}) = 2m_1^{(s)}(\mathbf{k}) = \omega\big([\tau_{\mathbf{k},s}^\dagger, [H_\Delta, \tau_{\mathbf{k},s}]]\big)$ gives
+\begin{equation}\label{eq:dcomm}
+  D_X^{(s)}(\mathbf{k}) = -3\big[(1 + \Delta y_s)c_X + (\Delta + y_s)c_Z\big], \qquad D_Z^{(s)}(\mathbf{k}) = -6 c_X (1 + y_s).
+\end{equation}
+At $\Delta = 1$ ($c_X = c_Z = \frac{2}{9}\epsilon_0$), both reduce to $D^{(s)}(\mathbf{k}) = -\frac{4}{3}\epsilon_0(1 + y_s)$. More generally, the unprojected $2\times 2$ staggered matrix of odd frequency moments $M_{2p+1}(\mathbf{k})$ ($p \ge 0$) is obtained from the bare local commutator kernel $G_{2p+1}^{\mathrm{bare}}(\mathbf{r}) = \frac{1}{2}\omega([S_{\mathbf{r}}, \ad_{H_\Delta}^{2p+1} S_{\mathbf{0}}])$ (supported at graph distance $\le 2p + 1$) by negating its off-diagonal $AB$ and $BA$ entries before band projection.
+
+For an integer $J \ge 1$, an \emph{order-$J$ Stieltjes cap} bounds the equal-time moment $m_0 = \int_0^\infty d\mu(E)$ of a positive measure on $[0, \infty)$ using the inverse-moment bound $m_{-1} \le A$ together with the first $J$ odd frequency moments $m_1, m_3, \dots, m_{2J-1}$ (via a nonnegative polynomial $P(x) = \lambda - x + \sum_{r=0}^{J-1} \alpha_{2r+1} x^{2r+2} \ge 0$ on $[0, \infty)$). Order $J = 1$ is the classical Kennedy--Lieb--Shastry bound $m_0 \le \sqrt{A m_1}$; the next nontrivial odd order is $J = 3$.
+
+\begin{theorem}[Exact $J = 3$ Stieltjes Factorization and Two-Band Sum Rule]\label{thm:stieltjes}
+\leavevmode
+\begin{enumerate}
+  \item For any $\xi_1, \xi_2 > 0$ with $\sigma := \xi_1 + \xi_2$ and $p := \xi_1\xi_2$, the degree-$6$ polynomial
+  \begin{equation}\label{eq:pab}
+    P_{\xi_1,\xi_2}(x) := \frac{(x - \xi_1)^2(x - \xi_2)^2(x^2 + 2\sigma x + \sigma^2 + p)}{2 p \sigma^3}
+  \end{equation}
+  has the exact form $P_{\xi_1,\xi_2}(x) = \lambda - x + \alpha_1 x^2 + \alpha_3 x^4 + \alpha_5 x^6$ (zero $x^3$ and $x^5$ terms), with $\lambda = \frac{p(\sigma^2 + p)}{2\sigma^3} > 0$, and satisfies both $P_{\xi_1,\xi_2}(x) \ge 0$ and the Kraus upper-bound inequality $P_{\xi_1,\xi_2}(x) \ge \lambda\big(1 - x q(x)\big)^2$ for all $x \ge 0$, where $q(x) := (\sigma - x)/p$. Consequently, for any positive measure $d\mu$ with $m_{-1} \le A = \bar{\chi}/2$ and odd moments $m_1, m_3, m_5$,
+  \begin{equation}\label{eq:j3cap}
+    m_0 \le \lambda A + \alpha_1 m_1 + \alpha_3 m_3 + \alpha_5 m_5,
+  \end{equation}
+  which also follows directly from Theorem~\ref{thm:kraus}(1) via $B = g\,q(\ad_{H_\Delta})F$ without invoking inverse moments. When $\mathcal{D}_1 := A m_3 - m_1^2 > 0$ and $\mathcal{D}_2 := m_1 m_5 - m_3^2 > 0$, choosing $p = \sqrt{\mathcal{D}_2/\mathcal{D}_1}$ and $\sigma = \sqrt{(A m_5 - m_1 m_3)/\mathcal{D}_1 + 2p}$ yields real distinct positive roots $\xi_1, \xi_2 > 0$ and saturates the $2$-node Stieltjes cap at $(m_1 + A p)/\sigma$.
+  \item For any band-diagonal real spatial weight kernel $\mathcal{W}(\mathbf{k})$ with eigenvalues $w_\pm(\mathbf{k})$ normalized by $w_+(\mathbf{0}) = 1$, letting $L_{\mathcal{W}}$ denote the associated staggered static correlation expectation and $S_s(\mathbf{k})\,d\mathbf{k} := \int_0^\infty d\mu_s^{\mathrm{reg}}(\mathbf{k}, E)$ the regular (atom-removed) band-$s$ equal-time structure factor,
+  \begin{equation}\label{eq:sumrule}
+    m_a^2 \ge L_{\mathcal{W}} - \frac{1}{2}\sum_{s \in \{+1, -1\}} \int_{\BZ} \{w_s(\mathbf{k})\}_+\,\mathrm{cap}_s(\mathbf{k})\,d\mathbf{k},
+  \end{equation}
+  where $\{x\}_+ = \max(0, x)$ and $\mathrm{cap}_s(\mathbf{k})$ is any valid $J = 1$ (KLS $\sqrt{m_1^{(s)}\bar{\chi}_s/2}$ or AM--GM tangent) or $J = 3$ cap.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textit{Part 1.} Direct expansion of $(x^2 - \sigma x + p)^2(x^2 + 2\sigma x + \sigma^2 + p)$ gives $x^5$ coefficient $2\sigma - 2\sigma = 0$, $x^3$ coefficient $-2\sigma(\sigma^2+p) + 2\sigma(\sigma^2+2p) - 2\sigma p = 0$, $x^1$ coefficient $-2\sigma p(\sigma^2+p) + 2\sigma p^2 = -2p\sigma^3$, and constant term $p^2(\sigma^2+p)/(2p\sigma^3) = \lambda$. Moreover, $1 - xq(x) = (x-\xi_1)(x-\xi_2)/p$, so $P_{\xi_1,\xi_2}(x) - \lambda(1 - xq(x))^2 = \frac{(x-\xi_1)^2(x-\xi_2)^2(x^2 + 2\sigma x)}{2p\sigma^3} \ge 0$ for $x \ge 0$. Dividing $P_{\xi_1,\xi_2}(E) - \lambda \ge \lambda[(1 - Eq(E))^2 - 1]$ by $E > 0$ yields the pole-free inequality $-1 + \alpha_1 E + \alpha_3 E^3 + \alpha_5 E^5 \ge \lambda(E q(E)^2 - 2q(E))$ for all $E \ge 0$ (extending to $E = 0$ by continuity); integrating against $d\mu_F(E)$ and applying Theorem~\ref{thm:kraus}(1) with $B = g\,q(\ad_{H_\Delta})F$ (dividing~\eqref{eq:kraus} by $g^2 > 0$) gives~\eqref{eq:j3cap}. When $\mathcal{D}_1, \mathcal{D}_2 > 0$ (so $m_1 > 0$ and $\sqrt{A m_3} > m_1$), the identity $m_1(A m_5 - m_1 m_3) = A\mathcal{D}_2 + m_3\mathcal{D}_1$ gives
+\begin{align*}
+  m_1\mathcal{D}_1(\sigma^2 - 4p)
+  &= m_1(A m_5 - m_1 m_3) - 2m_1\sqrt{\mathcal{D}_1\mathcal{D}_2} \\
+  &= \big(\sqrt{A\mathcal{D}_2} - \sqrt{m_3\mathcal{D}_1}\big)^2 + 2\big(\sqrt{A m_3} - m_1\big)\sqrt{\mathcal{D}_1\mathcal{D}_2} > 0,
+\end{align*}
+so $\sigma^2 > 4p > 0$ and $x^2 - \sigma x + p = 0$ has real distinct positive roots $\xi_1, \xi_2 > 0$. Evaluating~\eqref{eq:j3cap} on the $2$-node measure $w_1 \xi_1\,\delta_{\xi_1} + w_2 \xi_2\,\delta_{\xi_2}$ matching $(A, m_1, m_3, m_5)$ (where $P_{\xi_1,\xi_2}(\xi_1) = P_{\xi_1,\xi_2}(\xi_2) = 0$ and $w_1 + w_2 = A$, $w_1 \xi_1^2 + w_2 \xi_2^2 = m_1$) yields $m_0 = w_1 \xi_1 + w_2 \xi_2 = (m_1 + Ap)/\sigma$, saturating~\eqref{eq:j3cap}.
+
+\textit{Part 2.} Because there are $N/2$ Bravais cells and two bands $s = \pm 1$ per momentum, the per-site spectral representation is $L_{\mathcal{W}} = m_a^2 w_+(\mathbf{0}) + \frac{1}{2}\sum_s \int_{\BZ} w_s(\mathbf{k}) S_s(\mathbf{k})\,d\mathbf{k}$, where $S_s(\mathbf{k})$ is the regular band-$s$ static structure factor and the sole possible singular atom at $(\mathbf{k}, s) = (\mathbf{0}, +1)$ has unweighted acoustic-band weight $2m_a^2$ (contributing $\frac{1}{2}\cdot 2m_a^2 = m_a^2$ per site) by Theorem~\ref{thm:kraus}(3). Dropping $\{w_s < 0\}$ via $S_s \ge 0$ and bounding $S_s \le \mathrm{cap}_s$ proves~\eqref{eq:sumrule}.
+\end{proof}
+
+\begin{proposition}[$J = 2$ Stieltjes No-Go and All-Order Even-$J$ Parity]\label{prop:nogo}
+For any positive measure $d\mu(E)$ on $[0, \infty)$ with $m_{-1} \le A$, $m_1 = B > 0$, and $m_3 = C$, no degree-$4$ polynomial cap $P(x) = \lambda - x + \alpha_1 x^2 + \alpha_3 x^4 \ge 0$ on $[0, \infty)$ strictly improves on the $J = 1$ KLS bound $\sqrt{AB}$:
+\[
+  \lambda A + \alpha_1 B + \alpha_3 C \ge \sqrt{AB}.
+\]
+More generally, for every even order $J = 2k$, adding $m_{4k-1}$ without $m_{4k+1}$ never tightens the unbounded-support Stieltjes cap over the preceding odd order $J = 2k - 1$.
+\end{proposition}
+
+\begin{proof}
+Nonnegativity of $P(x)$ as $x \to +\infty$ forces $\alpha_3 \ge 0$, while Cauchy--Schwarz gives $B^2 = (\int E^{-1/2} E^{3/2}\,d\mu)^2 \le m_{-1} m_3 \le AC$. Hence
+\[
+  \lambda A + \alpha_1 B + \alpha_3 C - \sqrt{AB}
+  = A\,P\!\left(\sqrt{\frac{B}{A}}\right) + \alpha_3\!\left(C - \frac{B^2}{A}\right) \ge 0.
+\]
+For general even $J = 2k$ and any polynomial $P(x) = \lambda - x + \sum_{r=0}^{2k-1} \alpha_{2r+1} x^{2r+2} \ge 0$ on $[0, \infty)$, nonnegativity as $x \to +\infty$ forces $\alpha_{4k-1} \ge 0$. Set $t = E^2$ and let $\nu$ be the push-forward under $E \mapsto E^2$ of $(A - m_{-1})\delta_0 + E^{-1} d\mu(E)$ on $[0, \infty)$, so $\int d\nu = A$, $\int t^r\,d\nu = m_{2r-1}$ ($r \ge 1$), and $m_0 = \int \sqrt{t}\,d\nu$. Let $\nu_{\mathrm{opt}} = \sum_{j=1}^m w_j \delta_{t_j}$ ($1 \le m \le k$, $w_j > 0$, $0 \le t_1 < \dots < t_m$) be the $k$-node Gaussian quadrature measure of $\nu$ (or $\nu$ itself if $|\supp(\nu)| \le k$), matching $\int t^r\,d\nu$ for $r = 0, \dots, 2k - 1$. For $\varepsilon > 0$, $\frac{d^{2m}}{dt^{2m}}\sqrt{t + \varepsilon} < 0$ on $[0, \infty)$, so the Hermite interpolant $H_\varepsilon(t)$ of $\sqrt{t + \varepsilon}$ at the $m$ double knots $\{t_1, \dots, t_m\}$ (degree $\le 2m - 1 \le 2k - 1$) majorizes $\sqrt{t + \varepsilon}$ on $[0, \infty)$, giving an admissible $J = 2k - 1$ polynomial cap $P_\varepsilon(x) := H_\varepsilon(x^2) - x \ge 0$ whose dual value $\sum_{j=1}^m w_j\sqrt{t_j + \varepsilon}$ converges as $\varepsilon \downarrow 0$ to $m_{0,\mathrm{opt}} := \sum_{j=1}^m w_j\sqrt{t_j}$. Thus $m_{0,\mathrm{opt}}$ equals both the exact $J = 2k - 1$ primal extremum and the $J = 2k - 1$ dual polynomial infimum. With $q_m(t) = \prod_{j=1}^m (t - t_j)$, the nonnegative polynomial $t^{2(k-m)} q_m(t)^2$ gives $m_{4k-1} - \sum_{j=1}^m w_j t_j^{2k} = \int_0^\infty t^{2(k-m)} q_m(t)^2\,d\nu(t) \ge 0$, whence
+\[
+  \lambda A + \sum_{r=0}^{2k-1}\alpha_{2r+1} m_{2r+1} - m_{0,\mathrm{opt}}
+  = \sum_{j=1}^m w_j P(\sqrt{t_j}) + \alpha_{4k-1}\!\left(m_{4k-1} - \sum_{j=1}^m w_j t_j^{2k}\right) \ge 0. \qedhere
+\]
+\end{proof}
+
+\begin{proposition}[Characterization of Band-Diagonal 2D Honeycomb Weights]\label{prop:weights}
+Let $\mathcal{W}(\mathbf{k})$ be a real-coefficient, finite-range, inversion-symmetric ($\mathcal{W}(\mathbf{k}) = \mathcal{W}(\mathbf{k})^\dagger = \mathcal{W}(-\mathbf{k})^T$, entries in $\mathbb{R}[z_1^{\pm 1}, z_2^{\pm 1}]$ with $z_1 = e^{ik_1}, z_2 = e^{ik_2}$) Hermitian $2\times 2$ weight kernel. Then $[\mathcal{W}(\mathbf{k}), A(\mathbf{k})] \equiv 0$ (zero off-diagonal band mixing) if and only if
+\begin{equation}\label{eq:banddiag}
+  \mathcal{W}(\mathbf{k}) = \phi_0(\mathbf{k}) I_2 + \phi_1(\mathbf{k}) A(\mathbf{k}), \qquad w_\pm(\mathbf{k}) = \phi_0(\mathbf{k}) \pm |f(\mathbf{k})|\,\phi_1(\mathbf{k}),
+\end{equation}
+where $\phi_0(\mathbf{k}) = \sum_{\mathbf{R}} a_{\mathbf{R}}\cos(\mathbf{k}\cdot\mathbf{R})$ and $\phi_1(\mathbf{k}) = \sum_{\mathbf{R}} b_{\mathbf{R}}\cos(\mathbf{k}\cdot\mathbf{R})$ are arbitrary even real Bravais cosine polynomials.
+\end{proposition}
+
+\begin{proof}
+Sufficiency is immediate. Conversely, $[\mathcal{W}, A] = 0$ gives $\mathcal{W}_{11} = \mathcal{W}_{22}$ and $\mathcal{W}_{12} f^* = \mathcal{W}_{12}^* f$ in the unique factorization domain $\mathbb{R}[z_1^{\pm 1}, z_2^{\pm 1}]$. Because $f = (z_1 z_2 + z_1 + z_2)/(z_1 z_2)$ and $f^* = 1 + z_1 + z_2$ are coprime irreducibles in $\mathbb{R}[z_1^{\pm 1}, z_2^{\pm 1}]$, $f$ divides $\mathcal{W}_{12}$, so $\phi_1 := \mathcal{W}_{12}/f$ and $\phi_0 := \mathcal{W}_{11}$ are real, inversion-even trigonometric polynomials.
+\end{proof}
+
+Proposition~\ref{prop:weights} subsumes radial polynomials $w(y_s)$, $C_{6v}$-symmetric angular harmonics such as the fourth-shell splitting $\mathcal{W}_s(\mathbf{k}) = w(y_s) + t(H_L - H_S)$ in Section~\ref{sec:lro}, and $D_2$-symmetric mirror-normal directional weights along $\mathbf{a}_1 + \mathbf{a}_2 = (3, 0)$.
+
+\begin{remark}[Separating $C_3$ invariance from single-direction $\Theta_0$-RP in bootstrap SDPs]\label{rem:firewall}
+Because no finite torus is simultaneously $C_3$-symmetric and zero-twist reflection-positive in all three orientations (Remark~\ref{rem:torus}), one must not impose $C_3$-symmetry equalities and single-direction $\Theta_0$-RP moment matrices $\omega(A_a \Theta_0(A_b)) \succeq 0$ on the same moment vector without an independent proof of $C_3$ uniqueness. Two mutually consistent bootstrap tracks respect this separation: \emph{Track~I} ($C_{6v}\times SU(2)$ or $U(1)$) averages a limiting ground state over $C_{6v}$ and omits $\Theta_0$-RP moment blocks while retaining the exact infrared bound of Theorem~\ref{thm:kraus}; \emph{Track~II} ($D_2\times SU(2)$ + exact $\Theta_0$-RP) takes a weak limit $\omega_0$ directly on rectangular tori $\Lambda_{M,T}$, imposing exact $D_2$ symmetry and exact $\Theta_0$-RP blocks on $\omega_0$ and linking any $C_{6v}$ radial objective only through explicit $C_3$-averaging equalities $\mathbf{y}_{\mathrm{avg}} = \frac{1}{3}(\omega_0 + C_3\omega_0 + C_3^2\omega_0)$.
+\end{remark}
+
+\section{Brick-Wall Strip-MPS and Seam-Circuit Energy Certificates}\label{sec:strip}
+
+To tighten the variational energy constraint $\frac{3}{2}(2c_X + \Delta c_Z) \le \epsilon_{\mathrm{var}}(\Delta)$ beyond finite-depth circuits, we adapt the coupled infinite-strip matrix-product-state (MPS) and finite-depth seam-circuit construction of Chadha et al.~\cite{Chadha2026} to the coordination-$3$ honeycomb brick-wall geometry.
+
+\subsection{Brick-Wall Strip Decomposition and Certified CPTP Maps}\label{subsec:brickwall}
+
+Arrange the honeycomb lattice as stacked infinite horizontal brick-wall zigzag strips $s \in \mathbb{Z}$ of even width $W \ge 6$ (geometrically $W \ge 4$ already ensures disjoint seams; our verification runs use $W = 10$), with brick-wall integer coordinates $(x, y) \in \mathbb{Z}\times\{0, \dots, W - 1\}$ inside strip $s$: horizontal bonds connect $(x, y)$ to $(x \pm 1, y)$, and vertical bonds connect $(x, y)$ to $(x, y + (-1)^{(x+y)\bmod 2})$. Grouping longitudinally into $2$-column Bravais unit cells of $2W$ sites and anchoring horizontal bonds at their left endpoint and vertical bonds at their lower endpoint assigns $3W$ bonds to each $2$-column cell, of which only \emph{one} vertical $\bm{\delta}_0$-bond per $2$-column cell crosses the seam between strips $s$ and $s + 1$ (fraction $\frac{1}{3W}$ of all bonds, half the linear seam density of the square lattice; Figure~\ref{fig:geometry}(b)).
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\footnotesize, scale=0.90, transform shape]
+
+\definecolor{cutBlue}{RGB}{24,90,168}
+\definecolor{gateGreen}{RGB}{22,126,68}
+\definecolor{gateFill}{RGB}{216,240,224}
+\definecolor{hexFill}{RGB}{236,242,252}
+\definecolor{hlOrange}{RGB}{198,86,18}
+\definecolor{hsPurple}{RGB}{118,52,158}
+\definecolor{seamRed}{RGB}{185,38,38}
+
+\node[anchor=west, font=\small\bfseries] at (0.0, 11.10)
+  {(a) Per-direction zero-twist reflection cut (left) and 12-site star-of-David cluster (right)};
+
+\draw[black!35, rounded corners=3pt, line width=0.5pt] (0.0, 5.45) rectangle (15.6, 10.85);
+
+\begin{scope}[shift={(1.15, 6.75)}, scale=0.64]
+  \foreach \i in {0,1,2} {
+    \foreach \j in {0,1,2} {
+      \pgfmathsetmacro{\ax}{1.5*\i + 1.5*\j}
+      \pgfmathsetmacro{\ay}{-0.866*\i + 0.866*\j + 2.2}
+      \ifdim \ax pt < 7.8pt
+        \ifdim \ay pt > -0.6pt
+          \ifdim \ay pt < 5.0pt
+            \draw[black!75, line width=0.9pt] (\ax,\ay) -- (\ax+1.0,\ay);
+            \draw[black!55, line width=0.8pt] (\ax,\ay) -- (\ax-0.5,\ay+0.866);
+            \draw[black!55, line width=0.8pt] (\ax,\ay) -- (\ax-0.5,\ay-0.866);
+          \fi
+        \fi
+      \fi
+    }
+  }
+  \foreach \mx/\my in {0.5/2.200, 2.0/1.334, 2.0/3.066, 3.5/0.468, 3.5/2.200, 3.5/3.932, 5.0/1.334, 5.0/3.066} {
+    \draw[seamRed, line width=1.8pt] (\mx-0.5, \my) -- (\mx+0.5, \my);
+  }
+  \draw[cutBlue, dashed, line width=1.25pt] (0.5, -0.35) -- (0.5, 5.10);
+  \draw[cutBlue!55, dotted, line width=0.95pt] (2.0, -0.35) -- (2.0, 5.10);
+  \draw[cutBlue!55, dotted, line width=0.95pt] (3.5, -0.35) -- (3.5, 5.10);
+  \draw[cutBlue, dashed, line width=1.25pt] (5.0, -0.35) -- (5.0, 5.10);
+
+  \fill[cutBlue, opacity=0.06] (0.5, -0.30) rectangle (5.0, 5.05);
+  \node[anchor=south, font=\footnotesize\bfseries, text=cutBlue] at (2.75, 5.18)
+    {Half-torus $\mathcal{L}$ (width $\tfrac{3}{2}M$, zero shift)};
+
+  \foreach \i in {0,1,2} {
+    \foreach \j in {0,1,2} {
+      \pgfmathsetmacro{\ax}{1.5*\i + 1.5*\j}
+      \pgfmathsetmacro{\ay}{-0.866*\i + 0.866*\j + 2.2}
+      \ifdim \ax pt < 7.8pt
+        \ifdim \ay pt > -0.6pt
+          \ifdim \ay pt < 5.0pt
+            \fill[black] (\ax,\ay) circle (3.1pt);
+            \filldraw[fill=white, draw=black, line width=0.8pt] (\ax+1.0,\ay) circle (3.1pt);
+          \fi
+        \fi
+      \fi
+    }
+  }
+  \draw[<->, black!75, line width=0.7pt] (0.58, -0.30) -- (4.92, -0.30);
+  \node[anchor=north, font=\scriptsize, text=cutBlue] at (0.5, -0.45) {$x=\tfrac{1}{2}$};
+  \node[anchor=north, font=\scriptsize, text=cutBlue] at (5.0, -0.45) {$x=\tfrac{1}{2}+\tfrac{3}{2}M$};
+
+  \fill[black] (-0.95, -1.50) circle (2.8pt);
+  \node[anchor=west, font=\scriptsize] at (-0.68, -1.50) {$\Lambda_A$};
+  \filldraw[fill=white, draw=black, line width=0.8pt] (0.65, -1.50) circle (2.8pt);
+  \node[anchor=west, font=\scriptsize] at (0.92, -1.50) {$\Lambda_B$};
+  \draw[seamRed, line width=1.6pt] (2.25, -1.50) -- (3.00, -1.50);
+  \node[anchor=west, font=\scriptsize] at (3.12, -1.50) {cut $\bm{\delta}_0$ bonds only};
+\end{scope}
+
+\draw[black!25, dashed, line width=0.6pt] (7.90, 5.70) -- (7.90, 10.60);
+
+\begin{scope}[shift={(11.80, 8.28)}, scale=0.86]
+  \coordinate (h0) at (1.0, 0.0);
+  \coordinate (h1) at (0.5, 0.866);
+  \coordinate (h2) at (-0.5, 0.866);
+  \coordinate (h3) at (-1.0, 0.0);
+  \coordinate (h4) at (-0.5, -0.866);
+  \coordinate (h5) at (0.5, -0.866);
+  \coordinate (o0) at (2.0, 0.0);
+  \coordinate (o1) at (1.0, 1.732);
+  \coordinate (o2) at (-1.0, 1.732);
+  \coordinate (o3) at (-2.0, 0.0);
+  \coordinate (o4) at (-1.0, -1.732);
+  \coordinate (o5) at (1.0, -1.732);
+
+  \fill[hexFill] (h0) -- (h1) -- (h2) -- (h3) -- (h4) -- (h5) -- cycle;
+
+  \draw[black!85, line width=1.15pt] (h0)--(h1)--(h2)--(h3)--(h4)--(h5)--cycle;
+  \foreach \k in {0,1,2,3,4,5} {
+    \draw[black!75, line width=1.0pt] (h\k)--(o\k);
+  }
+
+  \draw[hlOrange, line width=1.5pt, dashed, <->]
+    (o1) to[bend right=24] node[above left, font=\scriptsize\bfseries, fill=white, inner sep=1pt] {$H_L$ (straight)} (o3);
+  \draw[hsPurple, line width=1.5pt, densely dotted, <->]
+    (o3) .. controls (-1.75, -1.55) and (0.75, -1.55) .. (h0)
+    node[below, pos=0.52, yshift=-2pt, font=\scriptsize\bfseries, fill=white, inner sep=1pt] {$H_S$ (bent)};
+
+  \foreach \p in {h0, h2, h4, o1, o3, o5} {
+    \fill[black] (\p) circle (3.2pt);
+  }
+  \foreach \p in {h1, h3, h5, o0, o2, o4} {
+    \filldraw[fill=white, draw=black, line width=0.85pt] (\p) circle (3.2pt);
+  }
+  \node[font=\scriptsize\bfseries, text=cutBlue!85!black, align=center] at (0, 0)
+    {Inner\\[-1pt]6-ring\\[-1pt]\tiny(stat.\ $G$)};
+  \node[anchor=north, font=\scriptsize, text=black!80] at (0, -2.52)
+    {12-site star-of-David cluster: 4th-shell $H_L - H_S$ splitting};
+\end{scope}
+
+\node[anchor=west, font=\small\bfseries] at (0.0, 4.86)
+  {(b) Brick-wall strip-MPS and pairwise-disjoint 8-spin Cayley seam gates $Q_{s,m}$};
+
+\draw[black!35, rounded corners=3pt, line width=0.5pt] (0.0, 0.00) rectangle (15.6, 4.60);
+
+\begin{scope}[shift={(1.60, 0.72)}, scale=0.80]
+  \fill[black!4] (-0.35, -0.32) rectangle (13.35, 1.38);
+  \fill[cutBlue!5] (-0.35, 1.62) rectangle (13.35, 3.32);
+
+  \fill[black!8] (3.65, -0.32) rectangle (5.35, 3.32);
+  \node[anchor=south, font=\tiny, text=black!75] at (4.50, 3.36) {2-col cell};
+
+  \foreach \m/\lbl in {0/{$Q_{s,0}$}, 4/{$Q_{s,1}$}, 8/{$Q_{s,2}$}} {
+    \begin{scope}[shift={(\m, 0)}]
+      \fill[gateFill, opacity=0.92, rounded corners=4pt]
+        (0.68, 0.72) -- (1.68, 0.72) -- (1.68, -0.25) -- (2.32, -0.25) -- (2.32, 0.72) --
+        (3.32, 0.72) -- (3.32, 2.28) -- (2.32, 2.28) -- (2.32, 3.25) -- (1.68, 3.25) --
+        (1.68, 2.28) -- (0.68, 2.28) -- cycle;
+      \draw[gateGreen, line width=1.15pt, rounded corners=4pt]
+        (0.68, 0.72) -- (1.68, 0.72) -- (1.68, -0.25) -- (2.32, -0.25) -- (2.32, 0.72) --
+        (3.32, 0.72) -- (3.32, 2.28) -- (2.32, 2.28) -- (2.32, 3.25) -- (1.68, 3.25) --
+        (1.68, 2.28) -- (0.68, 2.28) -- cycle;
+    \end{scope}
+  }
+
+  \foreach \Y in {0,1,2,3} {
+    \draw[black!65, line width=0.85pt] (0, \Y) -- (13, \Y);
+  }
+  \foreach \x in {0,2,4,6,8,10,12} {
+    \draw[black!65, line width=0.85pt] (\x, 0) -- (\x, 1);
+    \draw[black!65, line width=0.85pt] (\x, 2) -- (\x, 3);
+  }
+  \foreach \x in {1,3,5,7,9,11,13} {
+    \draw[seamRed, line width=1.65pt] (\x, 1) -- (\x, 2);
+  }
+
+  \draw[seamRed!75, dashed, line width=0.75pt] (-0.35, 1.50) -- (13.35, 1.50);
+
+  \foreach \m/\lbl in {0/{$Q_{s,0}$}, 4/{$Q_{s,1}$}, 8/{$Q_{s,2}$}} {
+    \node[font=\scriptsize\bfseries, text=gateGreen!85!black, fill=gateFill, inner sep=1.4pt, rounded corners=1.5pt]
+      at (\m+2.00, 1.50) {\lbl};
+  }
+
+  \foreach \x in {0, 4, 8, 12} {
+    \node[anchor=north, font=\scriptsize, text=black!70] at (\x, -0.34) {$x=\x$};
+  }
+  \node[anchor=north, font=\scriptsize, text=gateGreen!85!black] at (2, -0.34) {gate $0$};
+  \node[anchor=north, font=\scriptsize, text=gateGreen!85!black] at (6, -0.34) {gate $1$};
+  \node[anchor=north, font=\scriptsize, text=gateGreen!85!black] at (10, -0.34) {gate $2$};
+
+  \foreach \x in {0,...,13} {
+    \foreach \Y in {0,1,2,3} {
+      \pgfmathtruncatemacro{\sitepar}{mod(\x+\Y,2)}
+      \ifnum\sitepar=0
+        \fill[black] (\x,\Y) circle (2.6pt);
+      \else
+        \filldraw[fill=white, draw=black, line width=0.75pt] (\x,\Y) circle (2.6pt);
+      \fi
+    }
+  }
+
+  \node[anchor=east, font=\scriptsize] at (-0.42, 0) {$y=W{-}2$};
+  \node[anchor=east, font=\scriptsize] at (-0.42, 1) {$y=W{-}1$};
+  \node[anchor=east, font=\scriptsize, text=seamRed!90!black] at (-0.42, 1.50) {\tiny seam};
+  \node[anchor=east, font=\scriptsize] at (-0.42, 2) {$y=0$};
+  \node[anchor=east, font=\scriptsize] at (-0.42, 3) {$y=1$};
+
+  \draw[black!70, line width=0.7pt] (13.48, -0.15) -- (13.66, -0.15) -- (13.66, 1.15) -- (13.48, 1.15);
+  \node[anchor=west, font=\scriptsize, align=left] at (13.74, 0.50) {Strip $s$\\[-1pt]\tiny(top 2 rows)};
+  \draw[cutBlue!80, line width=0.7pt] (13.48, 1.85) -- (13.66, 1.85) -- (13.66, 3.15) -- (13.48, 3.15);
+  \node[anchor=west, font=\scriptsize, align=left, text=cutBlue!90!black] at (13.74, 2.50) {Strip $s{+}1$\\[-1pt]\tiny(bot.\ 2 rows)};
+
+  \node[anchor=south, font=\scriptsize, text=black!80] at (7.30, 3.82)
+    {Seam bond density $= \frac{1}{3W}$ (red); disjoint 8-spin gates act only on rows $\{W{-}2,W{-}1,0,1\}$ ($W \ge 4$)};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Geometric ingredients of the honeycomb proof. \textbf{(a)}~Left: a zero-twist rectangular torus $\Lambda_{M,T}$ cuts exclusively $\bm{\delta}_0$-bonds (red) along vertical mirror walls $x = \frac{1}{2} + \frac{3}{2}n$ separated by half-period $\frac{3}{2}M$ with zero tangential shift, bypassing the $C_3$ finite-torus obstruction (Remark~\ref{rem:torus}). Right: the 12-site star-of-David cluster combines an inner 6-site stationarity core (shaded) with six outer leaves realizing both fourth-shell same-sublattice orbits ($H_L$ straight vs.\ $H_S$ bent) used in the angular harmonic weight~\eqref{eq:angular}. \textbf{(b)}~Brick-wall honeycomb decomposition into horizontal width-$W$ strips: only one vertical seam bond per 2-column cell crosses between strips $s$ and $s+1$ (fraction $\frac{1}{3W}$), and the period-4 layer of 8-spin orthogonal Cayley gates $Q_{s,m}$ (green) leaves every fourth column $x \equiv 0 \pmod 4$ untouched and acts strictly inside rows $\{W-2,W-1\}$ and $\{0,1\}$.}
+\label{fig:geometry}
+\end{figure}
+
+To define the contraction frame, on each site $i \in \{0, \dots, 2W - 1\}$ of the $2$-column cell, round the real MPS tensor slices $(B_{i,0}, B_{i,1})$ onto the $U^{-1} = 2^{-58}$ dyadic grid and replace odd-parity sites ($(x + y)\bmod 2 = 1$) by $(\tilde{B}_{i,0}, \tilde{B}_{i,1}) := (B_{i,1}, -B_{i,0}) = i\sigma_y(B_{i,0}, B_{i,1})$, leaving even-parity sites unchanged. Setting $V_i := \binom{\tilde{B}_{i,0}^T}{\tilde{B}_{i,1}^T}$ and $G_i := V_i^T V_i = \sum_{\alpha=0}^1 \tilde{B}_{i,\alpha}\tilde{B}_{i,\alpha}^T$, we certify $\|G_i - I\|_\op \le b_i$, set $a_i := (1 + b_i)^{-1}$ and $D_i := I - a_i G_i \succeq 0$, and define the exact completely positive trace-preserving (CPTP) preparation channel $\mathcal{F}_i(\rho) = a_i V_i \rho V_i^T + \Tr(D_i \rho)|r_i\rangle\langle r_i|$ (with fixed real unit reset state $|r_i\rangle = |0\rangle_{\mathrm{phys}}\otimes|v_i\rangle_{\mathrm{virt}}$), single-site virtual transfer map $\mathcal{E}_i(\rho) := \Tr_{\mathrm{phys}}\mathcal{F}_i(\rho)$, and $2$-column transfer channel $T := \mathcal{E}_{2W-1}\circ\cdots\circ\mathcal{E}_0$.
+
+To restore inter-strip entanglement, we apply in this contraction frame a single layer of pairwise-disjoint $8$-spin real orthogonal seam gates $U_{\mathrm{seam}} = \prod_{s,m} Q_{s,m}$ built as Cayley unitaries $Q = (I + \Omega_{\mathrm{skew}})^{-1}(I - \Omega_{\mathrm{skew}})$ whose skew-symmetric generator $\Omega_{\mathrm{skew}} = -\Omega_{\mathrm{skew}}^T$ is an exact $256\times 256$ integer matrix scaled by $2^{-25}$. Finally, to map the contraction-frame output into the physical spin frame, we apply the on-site odd-sublattice $\pi$-rotation $U_{\mathrm{odd}}^{(y)} := \prod_{u \in \Lambda_{\mathrm{odd}}} \sigma_u^y$, followed by a global cyclic $SO(3)$ spin rotation where specified (namely $(X, Y, Z)_{\mathrm{phys}} = (Z, X, Y)_{\mathrm{comp}}$ for the $\mathbb{Z}_2$-parity $\chi = 512$ strip). Because every nearest-neighbor bond $\langle u, v\rangle$ joins opposite parities, pulling back the physical bond Hamiltonian $h_{uv}(\Delta)$ through $U_{\mathrm{odd}}^{(y)}$ gives identically on every bare, internal seam-gate, and external-insertion bond
+\begin{equation}\label{eq:staggeredframe}
+  U_{\mathrm{odd}}^{(y)\dagger} h_{uv}(\Delta) U_{\mathrm{odd}}^{(y)}
+  = \frac{1}{4}\big(-\sigma_u^x\sigma_v^x + \sigma_u^y\sigma_v^y - \Delta\sigma_u^z\sigma_v^z\big)
+  = -\frac{1}{4}\Big(\sigma_u^x\sigma_v^x + J_{y,u} J_{y,v} + \Delta\sigma_u^z\sigma_v^z\Big),
+\end{equation}
+where $J_y := i\sigma_y$ is real and skew-symmetric ($J_y^T = -J_y$). Under the cyclic $SO(3)$ spin-axis relabeling $(X, Y, Z)_{\mathrm{phys}} = (Z, X, Y)_{\mathrm{comp}}$ used for the $\chi = 512$ strip, $\Delta$ multiplies a different contraction axis than in~\eqref{eq:staggeredframe}, which is handled identically because all three axes are evaluated separately and Theorem~\ref{thm:strip}'s affine reserve depends only on $\rho_X + \rho_Y + \rho_Z$ (see Appendix~\ref{app:verify} for the corresponding verification routines).
+
+Across the seam between strip $s$ (local rows $y \in \{-W, \dots, -1\}$) and strip $s + 1$ ($y \in \{0, \dots, W - 1\}$), the canonical gate $Q_{s,0}$ acts on the $8$-site two-hexagon support
+\[
+  \supp(Q_{s,0}) = \big\{(1,-1), (3,-1), (2,-2), (2,-1)\big\} \cup \big\{(1,0), (3,0), (2,0), (2,1)\big\},
+\]
+repeating horizontally with period $4$ columns (leaving $x \equiv 0 \pmod 4$ untouched; Figure~\ref{fig:geometry}(b)). Direct enumeration confirms that all $16$ physical bonds incident on $Q_{s,0}$---$8$ internal bonds (including the $2$ crossing seam bonds) and $8$ external horizontal bonds (each having one endpoint inside $\supp(Q_{s,0})$ and one outside, where evaluating the $Y$-axis term inserts $J_y$ on the external endpoint so the two transposition signs from $J_y^T = -J_y$ in the dual contraction cancel identically)---lie strictly inside rows $\{W - 2, W - 1\}$ of strip $s$ and rows $\{0, 1\}$ of strip $s + 1$. Thus for every even $W \ge 4$, top- and bottom-seam gates in strip $s$ have disjoint supports and disjoint incident bond sets; every bond meets at most one gate $Q_{s,m}$, its backward causal cone meets at most two strips, and it spans at most $5$ consecutive columns (anchor offsets in $\{-1, 0, +1\}$ two-column cells).
+
+\newpage
+\subsection{Thermodynamic Variational Energy Theorem}\label{subsec:thmstrip}
+
+\begin{theorem}[Honeycomb Strip-MPS Thermodynamic Energy Certificate]\label{thm:strip}
+Fix an even strip width $W \ge 6$ (geometrically $W \ge 4$ suffices). On each virtual bond $i \in \{0, \dots, 2W - 1\}$ of the $2$-column cell, let $\sigma_i$ be the exact $2^{-58}$-dyadic diagonal reference density matrix with $\Tr\sigma_i = 1$ (with $\sigma_{2W} := \sigma_0$), and let $\delta_{\mathrm{ch}} \ge \sum_{i=0}^{2W-1}\|\mathcal{E}_i(\sigma_i) - \sigma_{i+1}\|_1$ bound the total single-site transfer defect across one $2$-column cell. For each spin axis $a \in \{X, Y, Z\}$, let $e_a$ be the nominal rational per-site axis expectation over one $4$-column supercell ($6W$ bonds divided by $4W$ sites) from the dyadic local contractions, let $e_a^{\mathrm{ref,exact}}$ be the exact CPTP $+$ unitary $Q$ local reference expectation (with $c(\Delta) := e_X + e_Y + \Delta e_Z$), and let $\rho_X, \rho_Y, \rho_Z \ge 0$ satisfy $|e_a^{\mathrm{ref,exact}} - e_a| \le \rho_a$ for $a \in \{X, Y, Z\}$. Setting $e_{\mathrm{ref}}(\Delta) := c(\Delta) + \rho_X + \rho_Y + \Delta\rho_Z$, for every even patch length $L_{\mathrm{patch}} \ge 10$ and every $\Delta \ge 0$,
+\begin{equation}\label{eq:stripbound}
+  \epsilon_0(\Delta)
+  \le e_{\mathrm{ref}}(\Delta) + \frac{3(2 + \Delta)}{4}(L_{\mathrm{patch}} + 5)\delta_{\mathrm{ch}}
+      + \frac{12\max\!\left(1, \frac{1 + \Delta}{2}\right)}{L_{\mathrm{patch}}}.
+\end{equation}
+In particular, at $\Delta = 1$,
+\begin{equation}\label{eq:stripiso}
+  \epsilon_0(1) \le e_{\mathrm{ref}}(1) + \frac{9}{4}(L_{\mathrm{patch}} + 5)\delta_{\mathrm{ch}} + \frac{12}{L_{\mathrm{patch}}},
+  \qquad L_{\mathrm{patch}}^\star = \sqrt{\frac{16}{3\delta_{\mathrm{ch}}}} \quad (\delta_{\mathrm{ch}} > 0).
+\end{equation}
+Furthermore, for any certified total isotropic reserve $r_{\mathrm{iso}} \ge \rho_X + \rho_Y + \rho_Z + \frac{9}{4}(L_{\mathrm{patch}} + 5)\delta_{\mathrm{ch}} + \frac{12}{L_{\mathrm{patch}}}$, the exact affine ceilings
+\begin{equation}\label{eq:affineceil}
+  \epsilon_0(\Delta) \le (e_X + e_Y + r_{\mathrm{iso}}) + \Delta e_Z \;\;(\Delta \in [0, 1]),
+  \qquad
+  \epsilon_0(\Delta) \le (e_X + e_Y) + \Delta(e_Z + r_{\mathrm{iso}}) \;\;(\Delta \ge 1)
+\end{equation}
+hold unconditionally for arbitrary $\rho_X, \rho_Y, \rho_Z \ge 0$, including after any proper global $SO(3)$ spin-axis permutation. Moreover, for any $\Delta \in [0, 1)$, global $\pi/2$ spin rotations yield $\epsilon_0(\Delta) \le \frac{1 + \Delta}{2}\,\epsilon_0\!\left(\frac{2}{1 + \Delta}\right)$.
+\end{theorem}
+
+\begin{proof}
+On every strip $s \in \mathbb{Z}$, form aligned independent length-$L_{\mathrm{patch}}$ patches ($L_{\mathrm{patch}} \ge 10$ even) initialized at virtual bond $0$ of cell $k = 0$ with $\sigma_0$, apply $\mathcal{F}_0, \dots, \mathcal{F}_{2W-1}$ sequentially across $L_{\mathrm{patch}}$ two-column cells, repeat periodically, apply the disjoint unitary seam layer $U_{\mathrm{seam}} = \prod_{s,m} Q_{s,m}$, and apply $U_{\mathrm{odd}}^{(y)}$ (plus any global $SO(3)$ permutation). Because strips begin as aligned independent product states before $U_{\mathrm{seam}}$, this produces a valid normalized global many-body variational state.
+
+By CPTP trace-norm contractivity and telescoping from $(0, 0)$ to any interior virtual leg $(k, i)$ ($0 \le k \le L_{\mathrm{patch}} - 1$, $0 \le i \le 2W - 1$),
+\[
+  \big\|\rho_{(k,i)}^{\mathrm{patch}} - \sigma_i\big\|_1 \le (k + 1)\delta_{\mathrm{ch}} \le L_{\mathrm{patch}}\delta_{\mathrm{ch}} \le (L_{\mathrm{patch}} + 5)\delta_{\mathrm{ch}},
+\]
+where the conservative $+5$ slack matches the $5$-cell causal-cone margin used in the verification ledger. Discard the $4$ outermost $2$-column cells at each patch end, keeping the $(L_{\mathrm{patch}} - 8)/2$ complete interior $4$-column supercells (excluding fraction $8/L_{\mathrm{patch}}$ of sites). Every interior bond has its entire causal cone inside the patch and meets at most $2$ strips, so by $\|\rho_1\otimes\rho_2 - \sigma_{i_1}\otimes\sigma_{i_2}\|_1 \le \|\rho_1 - \sigma_{i_1}\|_1 + \|\rho_2 - \sigma_{i_2}\|_1$, its reduced state differs in trace norm from its exact CPTP local reference by at most $2(L_{\mathrm{patch}} + 5)\delta_{\mathrm{ch}}$.
+
+The single-bond Hamiltonian $h_{uv}(\Delta)$ has eigenvalues $\{-\frac{2+\Delta}{4}, \frac{\Delta}{4}, \frac{\Delta}{4}, \frac{2-\Delta}{4}\}$, hence operator norm $\|h_{uv}(\Delta)\|_\op = \frac{2+\Delta}{4}$ and spectral width $\omega_{\mathrm{bond}}(\Delta) = \max(1, \frac{1+\Delta}{2})$. With $\frac{3}{2}$ bonds per site, H\"older's inequality bounds the interior energy shift relative to $e_{\mathrm{ref}}^{\mathrm{exact}}(\Delta) := e_X^{\mathrm{ref,exact}} + e_Y^{\mathrm{ref,exact}} + \Delta e_Z^{\mathrm{ref,exact}}$ by $\frac{3}{2}\cdot\frac{2+\Delta}{4}\cdot 2(L_{\mathrm{patch}} + 5)\delta_{\mathrm{ch}} = \frac{3(2+\Delta)}{4}(L_{\mathrm{patch}} + 5)\delta_{\mathrm{ch}}$. On the excluded end fraction $8/L_{\mathrm{patch}}$, both the exact CPTP reference and true patch bond expectations lie in $[\lambda_{\min}(h_{uv}), \lambda_{\max}(h_{uv})]$, contributing at most $\frac{8}{L_{\mathrm{patch}}}\cdot\frac{3}{2}\omega_{\mathrm{bond}}(\Delta) = \frac{12\max(1,(1+\Delta)/2)}{L_{\mathrm{patch}}}$ per site. Combining with $|e_{\mathrm{ref}}^{\mathrm{exact}}(\Delta) - c(\Delta)| \le \rho_X + \rho_Y + \Delta\rho_Z$ yields~\eqref{eq:stripbound} and~\eqref{eq:stripiso}.
+
+Comparing each nonnegative error term in~\eqref{eq:stripbound} with $\max(1, \Delta)$ times its $\Delta = 1$ value yields~\eqref{eq:affineceil} on both $[0, 1]$ and $[1, \infty)$; global spin-axis permutations merely permute $(\rho_X, \rho_Y, \rho_Z)$, preserving $\rho_X + \rho_Y + \rho_Z$. Finally, $R_x = \exp(-i\frac{\pi}{2}\sum_u X_u)$ and $R_y = \exp(-i\frac{\pi}{2}\sum_u Y_u)$ satisfy $\frac{1}{2}[R_x^\dagger H_\Delta R_x + R_y^\dagger H_\Delta R_y] = \frac{1+\Delta}{2} H_{2/(1+\Delta)}$.
+\end{proof}
+
+The exact per-axis error bounds $\rho_X, \rho_Y, \rho_Z$ and channel defect bound $\delta_{\mathrm{ch}}$ needed to apply Theorem~\ref{thm:strip} directly to the dyadic MPS tensors and Cayley seam gates are certified by the following lemma, whose complete norm-tracking proof is given in Appendix~\ref{app:contraction}.
+
+\begin{lemma}[Exact Fixed-Point Contraction, Channel-Defect, and Cayley-Inverse Bounds]\label{lem:contraction}
+Let $U := 2^{58}$, let $d_{\mathrm{in}}^{(i)}$ and $d_{\mathrm{out}}^{(i)}$ denote the left and right virtual bond dimensions at site $i$ of the $2W$-site cell, let $d_{\mathrm{virt}} := \max_i \max(d_{\mathrm{in}}^{(i)}, d_{\mathrm{out}}^{(i)})$, and suppose every rounded dyadic tensor $\tilde{B}_{i,\alpha}$ ($\alpha \in \{0, 1\}$) satisfies charge-sector injection in both directions (for each fixed physical index $\alpha$, distinct input charge sectors map into pairwise disjoint output charge sectors, and conversely). Let $\widehat{G}_i$ and $\widehat{\mathcal{E}}_i(\sigma_i)$ denote the rounded dyadic outputs of the blockwise Gram product and transfer step, with exact integer numerator matrices $R_i := U(\widehat{G}_i - I)$ and $N_i := U(\widehat{\mathcal{E}}_i(\sigma_i) - \sigma_{i+1})$. Let $b_i := (\|R_i\|_F + d_{\mathrm{in}}^{(i)})/U < 10^{-6}$, $b_{\max} \ge \max_i b_i$, and let $\widehat{Q} := Q_{\mathrm{int}}/2^{25}$ (with $Q_{\mathrm{int}} \in \mathbb{Z}^{256\times 256}$) approximate the exact orthogonal Cayley gate $Q_{\mathrm{exact}} = (I + \Omega_{\mathrm{skew}})^{-1}(I - \Omega_{\mathrm{skew}})$ ($\Omega_{\mathrm{skew}}^T = -\Omega_{\mathrm{skew}}$) with Frobenius residual $\varepsilon_{\mathrm{gate}} := \|(I + \Omega_{\mathrm{skew}})\widehat{Q} - (I - \Omega_{\mathrm{skew}})\|_F$. Then:
+\begin{enumerate}
+  \item $\|G_i - I\|_\op \le b_i$, $0 \preceq D_i \preceq \frac{2b_i}{1+b_i}I$, and $\|\mathcal{E}_i(\sigma_i) - \sigma_{i+1}\|_1 \le \frac{(\|N_i\|_F + 3d_{\mathrm{virt}})\sqrt{d_{\mathrm{out}}^{(i)}}}{U} + 3b_i$, so summing upward-rounded site defects certifies $\delta_{\mathrm{ch}}$.
+  \item Iterating $e_{t+1} := e_t + 3 b_{\max}(1 + e_t) + 3d_{\mathrm{virt}}\sqrt{d_{\mathrm{virt}}}/U$ from $e_0 = 0$ for $5W$ steps ($E_{\mathrm{cut}} := e_{5W}$) and setting $\varepsilon_{\mathrm{entry}} := 2E_{\mathrm{cut}} + E_{\mathrm{cut}}^2 + d_{\mathrm{virt}}^2/(2U)$, every computed reduced density matrix $\widehat{\rho}$ spanning $\le 5W$ sites satisfies $|\widehat{\rho}_{rc} - \rho_{rc}^{\mathrm{exact}}| \le \varepsilon_{\mathrm{entry}}$ entrywise.
+  \item Setting $\eta_{\mathrm{pair}} := 8\varepsilon_{\mathrm{entry}}$, $\eta_{\mathrm{side}} := 32\sqrt{32}\,\varepsilon_{\mathrm{entry}}$, $\eta_{\mathrm{prod}} := 2\eta_{\mathrm{side}} + \eta_{\mathrm{side}}^2$, and $\eta_{\mathrm{gate}} := (2 + \varepsilon_{\mathrm{gate}})\varepsilon_{\mathrm{gate}}$, the per-axis hypothesis of Theorem~\ref{thm:strip} holds for every $a \in \{X, Y, Z\}$ with
+  \[
+    |e_a^{\mathrm{ref,exact}} - e_a| \le \rho_a := \frac{6W - 16}{16W}\,\eta_{\mathrm{pair}} + \frac{1}{W}\Big(\eta_{\mathrm{gate}} + (1 + \varepsilon_{\mathrm{gate}})^2\,\eta_{\mathrm{prod}}\Big).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\subsection{Certified Width-$10$ Honeycomb Energy Upper Bounds}\label{subsec:stripresults}
+
+Implementing Theorem~\ref{thm:strip} and Lemma~\ref{lem:contraction} with exact $2^{-58}$ dyadic MPS tensors, exact signed $128$-bit integer contractions (with zero IEEE floating-point assumptions in the certification once the dyadic inputs are formed; $41$ exact integer RDMs covering the $29$ distinct bare intra-strip bonds in one $2$-column period---$20$ horizontal plus $9$ vertical, repeated across the $4$-column seam supercell---together with $2$ seam endpoints, $2$ four-spin sides, and $8$ external insertions), $144$-bit Arb channel defects, and $160$-bit Arb energy ledgers yields our three certified width-$10$ strip-MPS ceilings (Table~\ref{tab:strips} and Figure~\ref{fig:bounds}(b)). Auxiliary edge fields and edge couplings enter solely during variational optimization and are absent from the physical certificates. Full end-to-end certification requires verifying from the three raw-state files that $\delta_{\mathrm{ch}}$ and all $41$ integer RDMs originate from the same dyadic tensors $\{V_i, \sigma_i\}$ (Appendix~\ref{app:verify}).
+
+\begin{table}[t!]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{2.30cm}rrr >{\raggedright\arraybackslash}p{6.25cm}@{}}
+\toprule
+\textbf{Certified $W = 10$ Strip State} & \textbf{Symmetry \& Frame} & $L_{\mathrm{patch}}$ & $\delta_{\mathrm{ch}}$ Upper & Reserve $r_{\mathrm{iso}}$ & \textbf{Certified Affine Ceiling \& Outward Endpoint Upper Bounds} \\
+\midrule
+Isotropic $\Delta = 1$, $\chi = 2048$ & $U(1)$ ($b_{\max} \le 1.559{\times}10^{-13}$) & $427{,}914$ & $2.913{\times}10^{-11}$ & $5.739{\times}10^{-5}$ &
+$\mathbf{\epsilon_0(1) \le -0.54303921576240337590}$ (within $0.28\%$ of QMC central estimate $-0.544545(195)$); rotated ceilings $\epsilon_0(0.75) \le -0.5044060134$, $\epsilon_0(0.9) \le -0.5275859348$; affine ceiling $\epsilon_0(1.1) \le -0.5664365754$. \\[3pt]
+Easy-plane $\Delta = 0.47$, $\chi = 512$ & $\mathbb{Z}_2$-parity, cyclic $SO(3)$ ($b_{\max} \le 6.859{\times}10^{-14}$) & $848{,}366$ & $7.411{\times}10^{-12}$ & $3.037{\times}10^{-5}$ &
+$\epsilon_0(\Delta) \le -0.419334974753 - 0.112993752695\,\Delta$ on $[0, 1]$ (each outward-rounded directly from the exact rationals in \texttt{lines/X512/energy.json}): $\le -0.465718910235$ at $0.4105$; $\le -0.472442038520$ at $0.47$. \\[3pt]
+Easy-axis $\Delta = 1.35$, $\chi = 1024$ & $U(1)$ ($b_{\max} \le 9.329{\times}10^{-14}$) & $666{,}518$ & $1.201{\times}10^{-11}$ & $3.731{\times}10^{-5}$ &
+$\epsilon_0(\Delta) \le -0.244473578693 - 0.289901724098\,\Delta$ on $[1, \infty)$ (each outward-rounded directly from the exact rationals in \texttt{lines/Z1024/energy.json}): $\le -0.632912898813$ at $1.3399$; $\le -0.635840906226$ at $1.35$; $\le -0.640334382950$ at $1.3655$. \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{Certified width-$10$ brick-wall honeycomb strip-MPS thermodynamic energy ceilings (Theorem~\ref{thm:strip}, Lemma~\ref{lem:contraction}, and Appendix~\ref{app:verify}; $b_{\max} \ge \max_i b_i$ is the uniform Gram-defect bound and $\delta_{\mathrm{ch}}$ the single-site transfer-defect sum).}
+\label{tab:strips}
+\end{table}
+
+\section{Continuous-Interval Long-Range Order Across \texorpdfstring{$[0, 0.47] \cup [1.3399, \infty)$}{[0, 0.47] U [1.3399, infinity)}}\label{sec:lro}
+
+\begin{theorem}[Continuous-Interval Order Across $\Delta \in {[0, 47/100]} \cup {[13399/10000, 2]}$]\label{thm:intervals}
+In any translation- and spin-symmetry-preserving periodic-limit thermodynamic ground state $\omega$ of the two-dimensional spin-$1/2$ honeycomb XXZ model $H_\Delta$:
+\begin{enumerate}
+  \item \emph{(Easy-plane and quantum XY regime)} $m_X^2(0) > \frac{1}{100}$; $m_X^2(\Delta) > \frac{1}{1000}$ for every $\Delta \in [0, \frac{8}{25}] = [0, 0.32]$; $m_X^2(\Delta) > \frac{1}{20000}$ for every $\Delta \in [\frac{8}{25}, \frac{2}{5}] = [0.32, 0.40]$; and $m_X^2(\Delta) > \frac{1}{100000}$ for every $\Delta \in [\frac{2}{5}, \frac{47}{100}] = [0.40, 0.47]$.
+  \item \emph{(Easy-axis regime up to $\Delta = 2$)} $m_Z^2(2) > \frac{1}{25}$; $m_Z^2(\Delta) > \frac{1}{1000}$ for every $\Delta \in [\frac{7}{5}, 2] = [1.40, 2.00]$; $m_Z^2(\Delta) > \frac{1}{10000}$ for every $\Delta \in [\frac{1367}{1000}, \frac{7}{5}] = [1.367, 1.40]$; and $m_Z^2(\Delta) > \frac{1}{200000}$ for every $\Delta \in [\frac{13399}{10000}, \frac{1367}{1000}] = [1.3399, 1.367]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\footnotesize, scale=0.86, transform shape]
+
+\definecolor{provedGreen}{RGB}{18,116,58}
+\definecolor{stripTeal}{RGB}{0,136,120}
+\definecolor{openGrey}{RGB}{228,231,236}
+\definecolor{ruledBefore}{RGB}{224,154,154}
+\definecolor{ruledNow}{RGB}{192,36,42}
+\definecolor{qmcBlue}{RGB}{24,90,168}
+
+\node[anchor=west, font=\small\bfseries] at (-1.15, 11.45)
+  {(a) Certified continuous lower bounds on the squared N\'eel order parameter $m_a^2(\Delta)$ (Theorems~\ref{thm:intervals}--\ref{thm:tail})};
+
+\begin{axis}[
+  name=pa, at={(0, 5.55cm)}, anchor=south west,
+  scale only axis, width=14.0cm, height=5.2cm,
+  xmin=-0.04, xmax=3.55,
+  ymode=log, ymin=2.5e-6, ymax=0.42,
+  xlabel={XXZ anisotropy $\Delta$},
+  ylabel={Certified lower bound on $m_a^2(\Delta)$},
+  xtick={0, 0.47, 1.0, 1.3399, 2.0, 2.75, 3.5},
+  xticklabels={$0$, $0.47$, $1$, $1.3399$, $2$, $2.75$, $3.5$},
+  ytick={1e-5, 1e-4, 1e-3, 1e-2, 1e-1},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  grid=major, grid style={black!10},
+  axis on top=true,
+]
+  \fill[openGrey] (axis cs:0.47, 2.5e-6) rectangle (axis cs:1.3399, 0.42);
+  \draw[black!55, dashed, line width=0.65pt] (axis cs:1.0, 2.5e-6) -- (axis cs:1.0, 0.42);
+
+  \fill[stripTeal, opacity=0.14] (axis cs:0.4105, 2.5e-6) rectangle (axis cs:0.47, 0.42);
+  \fill[stripTeal, opacity=0.14] (axis cs:1.3399, 2.5e-6) rectangle (axis cs:1.3655, 0.42);
+
+  \addplot[provedGreen, line width=1.6pt, const plot] coordinates {
+    (0.00, 1e-3)
+    (0.32, 5e-5)
+    (0.40, 1e-5)
+    (0.4105, 1e-5)
+  };
+  \addplot[stripTeal, line width=2.2pt] coordinates {
+    (0.4105, 1e-5)
+    (0.47, 1e-5)
+  };
+  \addplot[only marks, mark=*, mark size=2.8pt, mark options={fill=provedGreen, draw=black}] coordinates {
+    (0.0, 0.01)
+  };
+
+  \addplot[stripTeal, line width=2.2pt] coordinates {
+    (1.3399, 5e-6)
+    (1.3655, 5e-6)
+  };
+  \addplot[provedGreen, line width=1.6pt, const plot] coordinates {
+    (1.3655, 5e-6)
+    (1.367, 1e-4)
+    (1.40, 1e-3)
+    (2.00, 1.62e-3)
+    (2.75, 1.62e-3)
+  };
+  \addplot[only marks, mark=*, mark size=2.8pt, mark options={fill=provedGreen, draw=black}] coordinates {
+    (2.0, 0.04)
+  };
+
+  \addplot[provedGreen, line width=1.8pt, domain=2.75:3.55, samples=60] {0.25 - 1.55/sqrt(24*(x - 1))};
+  \draw[black!45, dotted, line width=0.7pt] (axis cs:1.34, 0.25) -- (axis cs:3.55, 0.25);
+  \node[anchor=north east, font=\tiny, text=black!65] at (axis cs:3.52, 0.24) {$m_Z^2 \to 1/4$};
+
+  \draw[black!50, dotted, line width=0.75pt] (axis cs:2.55, 2.5e-6) -- (axis cs:2.55, 0.42);
+  \node[anchor=south east, font=\tiny, text=black!70, fill=white, inner sep=1pt] at (axis cs:2.51, 4.5e-6)
+    {Prior $\Delta > 2.55$ \cite{ONT1989}};
+
+  \addplot[only marks, mark=diamond*, mark size=3.2pt, mark options={fill=qmcBlue, draw=black}] coordinates {
+    (1.0, 0.0239)
+  };
+  \node[anchor=south, font=\tiny, text=qmcBlue!90!black, fill=openGrey, inner sep=1.5pt, align=center] at (axis cs:0.93, 0.042)
+    {QMC ref.\ (uncert.)\\[-1pt]$m_X^2 \approx 0.0239$};
+
+  \node[anchor=west, font=\scriptsize\bfseries, text=provedGreen!90!black, fill=white, inner sep=1pt, align=left] (xyLbl) at (axis cs:-0.015, 0.068)
+    {XY ($\Delta{=}0$)\\[-1pt]$m_X^2 > 10^{-2}$};
+  \draw[->, provedGreen!90!black, thin] (xyLbl.south west) -- (axis cs:0.01, 0.014);
+
+  \node[anchor=north, font=\scriptsize, text=black!80, fill=openGrey, inner sep=1.8pt, align=center] at (axis cs:0.905, 1.6e-4)
+    {Open gap\\[-1pt]$(0.47,\,1.3399)$\\[-1pt]\tiny($\Delta=1$ open)};
+  \node[anchor=south, font=\scriptsize\bfseries, text=provedGreen!90!black] at (axis cs:2.00, 0.055)
+    {$\Delta=2$: $> 1/25$};
+
+  \node[anchor=north, font=\scriptsize\bfseries, text=provedGreen!90!black, align=center] (tailLbl) at (axis cs:3.16, 4.2e-3)
+    {Theorem~\ref{thm:tail}(2)\\[-1pt]$\frac{1}{4}-\frac{1.55}{\sqrt{24(\Delta-1)}}$};
+  \draw[->, provedGreen!90!black, thin] (tailLbl.north) -- (axis cs:3.16, 3.4e-2);
+
+  \node[anchor=west, font=\tiny, text=stripTeal!85!black, align=left] (xbridge) at (axis cs:0.00, 1.8e-5)
+    {$\chi{=}512$\\[-1pt]strip};
+  \draw[->, stripTeal!85!black, thin] (xbridge.east) -- (axis cs:0.425, 1.0e-5);
+
+  \node[anchor=south west, font=\tiny, text=stripTeal!85!black, align=left] (zbridge) at (axis cs:1.58, 3.8e-5)
+    {$W{=}10, \chi{=}1024$ strip\\[-1pt]$[1.3399,1.3655]$};
+  \draw[->, stripTeal!85!black, thin] (zbridge.south west) -- (axis cs:1.362, 5.8e-6);
+
+  \node[anchor=south west, font=\tiny, text=black!70, fill=white, inner sep=1pt] at (axis cs:1.93, 2.0e-3)
+    {$[2, \frac{11}{4}]$: $> \frac{81}{50000}$};
+\end{axis}
+
+\node[anchor=west, font=\small\bfseries] at (-1.15, 3.85)
+  {(b) Certified isotropic ($\Delta = 1$) thermodynamic ground-state energy bracket $\epsilon_0(1)$};
+
+\begin{scope}[shift={(-0.15, 0.45)}]
+  \def\barY{1.15}
+  \def\barH{1.05}
+
+  \draw[fill=ruledBefore, draw=black!55, thin] (0.00, 2.75) rectangle (0.34, 2.98);
+  \node[anchor=west, font=\scriptsize] at (0.42, 2.86) {Ruled out previously};
+  \draw[fill=ruledNow, draw=black!80, thin] (3.45, 2.75) rectangle (3.79, 2.98);
+  \node[anchor=west, font=\scriptsize] at (3.87, 2.86) {\textbf{Newly ruled out (Theorem~\ref{thm:strip})}};
+  \draw[fill=openGrey, draw=black!55, thin] (9.15, 2.75) rectangle (9.49, 2.98);
+  \node[anchor=west, font=\scriptsize] at (9.57, 2.86) {Rigorously allowed};
+  \filldraw[fill=qmcBlue, draw=black, thin] (12.40, 2.86) -- (12.52, 2.98) -- (12.64, 2.86) -- (12.52, 2.74) -- cycle;
+  \node[anchor=west, font=\scriptsize] at (12.74, 2.86) {QMC ref.};
+
+  \fill[ruledBefore] (0.00, \barY) rectangle (1.667, \barY+\barH);
+  \fill[openGrey]    (1.667, \barY) rectangle (7.131, \barY+\barH);
+  \fill[ruledNow]    (7.131, \barY) rectangle (12.191, \barY+\barH);
+  \fill[ruledBefore] (12.191, \barY) rectangle (14.000, \barY+\barH);
+  \draw[black!85, line width=0.65pt] (0.00, \barY) rectangle (14.000, \barY+\barH);
+
+  \fill[white]
+    (7.030, \barY+0.525) ++(0, 0.125) -- ++(0.078, -0.125) -- ++(-0.078, -0.125) -- ++(-0.078, 0.125) -- cycle;
+  \filldraw[fill=qmcBlue, draw=black, line width=0.55pt]
+    (7.030, \barY+0.525) ++(0, 0.10) -- ++(0.060, -0.10) -- ++(-0.060, -0.10) -- ++(-0.060, 0.10) -- cycle;
+
+  \draw[black!90, line width=0.9pt] (1.667, \barY-0.12) -- (1.667, \barY+\barH+0.10);
+  \draw[black!90, line width=1.1pt] (7.131, \barY-0.12) -- (7.131, \barY+\barH+0.12);
+  \draw[black!85, line width=0.8pt] (12.191, \barY-0.12) -- (12.191, \barY+\barH+0.10);
+
+  \node[font=\tiny\bfseries, text=black!80, align=center] at (0.83, \barY+0.525) {Elem.\\[-1pt]lower};
+  \node[font=\scriptsize, text=black!80, align=center] at (4.30, \barY+0.525)
+    {Allowed:\\[-1pt]$[-0.625,\, -0.543039]$};
+  \node[font=\scriptsize\bfseries, text=white, align=center] at (9.66, \barY+0.525)
+    {NEW ruled out (gain $0.0759$)\\[-1pt]\tiny $W{=}10,\;\chi{=}2048$ strip-MPS};
+  \node[font=\tiny\bfseries, text=black!80, align=center] at (13.10, \barY+0.525) {Elem.\\[-1pt]6-hex};
+
+  \node[anchor=north, font=\scriptsize, align=center] at (1.667, \barY-0.18)
+    {$-0.625$\\[-1pt]\tiny Anderson (1951), elem.};
+  \node[anchor=north east, font=\scriptsize, text=qmcBlue!90!black, align=right] at (6.90, \barY-0.18)
+    {$-0.544545(195)$\\[-1pt]\tiny QMC (L\"ow 2009)};
+  \node[anchor=north west, font=\scriptsize\bfseries, text=ruledNow!90!black, align=left] at (7.22, \barY-0.18)
+    {$-0.5430392$ \;(This paper)\\[-1pt]\tiny within $0.28\%$ of QMC};
+  \node[anchor=north, font=\scriptsize, align=center] at (12.40, \barY-0.18)
+    {$-0.467129$\\[-1pt]\tiny disjoint 6-hex., elem.};
+
+  \node[anchor=north, font=\footnotesize] at (7.00, 0.15)
+    {Thermodynamic ground-state energy per site $\epsilon_0(1)$};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Quantitative certificates across the honeycomb phase diagram. \textbf{(a)}~Piecewise certified lower bounds on $m_a^2(\Delta)$ ($a \in \{X, Z\}$, log scale) across $[0,0.47]$ (easy-plane $m_X^2$) and $[1.3399,\infty)$ (easy-axis $m_Z^2$), showing the continuous transition from finite-depth Pythagorean circuits (dark green) through the two width-$10$ strip-MPS bridges (teal) and the self-contained analytic half-line bound~\eqref{eq:tail}, with the prior 1989 threshold $\Delta = 2.55$~\cite{ONT1989} marked (dotted). \textbf{(b)}~Certified thermodynamic ground-state energy bracket for the isotropic spin-$1/2$ honeycomb Heisenberg antiferromagnet ($\Delta = 1$) between elementary analytic baselines (Anderson's $4$-site star lower bound $-0.625$ and disjoint $6$-site hexagon singlets $-0.467129$): Theorem~\ref{thm:strip} certifies $\epsilon_0(1) \le -0.54303921576240337590$, within $0.28\%$ of the uncertified QMC central estimate $-0.544545(195)$ per site ($-0.36303(13)$ per bond~\cite{Low2009}).}
+\label{fig:bounds}
+\end{figure}
+
+\begin{proof}[Proof architecture]
+By Lemma~\ref{lem:c6v}, we pass without loss of generality to the $C_{6v}$-averaged state $\bar{\omega}$ with $m_a^2(\bar{\omega}) = m_a^2(\omega)$ ($a \in \{X, Z\}$). The certification fuses four exact ingredients (complete quadrature formulas and integer pivot rules appear in Appendix~\ref{app:quadrature}; Table~\ref{tab:segments} summarizes all $13$ certified regimes, and Figure~\ref{fig:bounds}(a) plots the piecewise lower bounds):
+
+\smallskip\noindent\textit{1. Affine variational energy ceilings.}
+On the outer segments $[0, \frac{821}{2000}] \cup [\frac{2731}{2000}, 2]$, we apply chronological layers of Pythagorean real orthogonal two-qubit gates $\begin{pmatrix} q^2 - p^2 & -2pq \\ 2pq & q^2 - p^2 \end{pmatrix}/(p^2 + q^2)$ on $\{|00\rangle, |11\rangle\}$ along disjoint edge-coloring matchings (nearest-neighbor colors $0, 1, 2$; next-nearest-neighbor colors $3, \dots, 8$; third-neighbor across-hexagon colors $9, 10, 11$) to $|0\cdots 0\rangle$. Exact integer backward causal-cone contractions over the four Bravais-cell cosets of $(\mathbb{Z}/2\mathbb{Z})^2$ (the matching period), followed by on-site rotations $V_{\mathrm{XY}} = \big(\prod_{v\in\Lambda_B}\sigma_v^z\big) R_x(\pi/2)$ (for $a = X$) or $U_B^{(y)} = \prod_{v\in\Lambda_B}\sigma_v^y$ (for $a = Z$), yield exact rational affine energy ceilings $\epsilon_{\mathrm{var}}^X(\Delta) = -e_x - e_z + \Delta e_y$ and $\epsilon_{\mathrm{var}}^Z(\Delta) = -e_x + e_y - \Delta e_z$. On the two innermost bridges $[\frac{821}{2000}, \frac{47}{100}]$ and $[\frac{13399}{10000}, \frac{2731}{2000}]$, we substitute the certified width-$10$ strip-MPS exact affine ceilings~\eqref{eq:affineceil} from Table~\ref{tab:strips}.
+
+\smallskip\noindent\textit{2. Fourth-shell angular harmonic splitting and AM--GM tangent cap operators.}
+On the four innermost segments $[\frac{203}{500}, \frac{47}{100}]$ and $[\frac{13399}{10000}, \frac{1367}{1000}]$, we exploit the two inequivalent fourth-neighbor same-sublattice orbits realized inside the $12$-site star-of-David cluster (Figure~\ref{fig:geometry}(a)) via the band-diagonal weight of Proposition~\ref{prop:weights}:
+\begin{equation}\label{eq:angular}
+  \mathcal{W}_s(\mathbf{k}) = w\big(y_s(\mathbf{k})\big) + t\big(H_L(\mathbf{k}) - H_S(\mathbf{k})\big),
+\end{equation}
+where $w(y)$ is a degree-$4$ polynomial with $w(1) = 1$, $H_L = \frac{1}{3}[\cos(2k_1) + \cos(2k_2) + \cos(2(k_1 - k_2))]$, and $H_S = \frac{1}{3}[\cos(k_1 + k_2) + \cos(2k_1 - k_2) + \cos(k_1 - 2k_2)]$. Since $H_L - H_S$ is a sublattice scalar vanishing at $\mathbf{k} = \mathbf{0}$, it commutes with band projection and preserves $\mathcal{W}_+(\mathbf{0}) = 1$. Linearizing the $J = 1$ KLS cap $\sqrt{m_1^{(s)}(\mathbf{k})\bar{\chi}_s(\mathbf{k})/2} \le \frac{1}{2}(\gamma m_1^{(s)}(\mathbf{k}) + \gamma^{-1}\bar{\chi}_s(\mathbf{k})/2)$ with a positive $\Delta$-independent tangent weight $\gamma = \gamma_X(y_s) > 0$ (for $a = X$) or the $\Delta$-scaled tangent parameter $\gamma = \gamma_Z(\Delta) := \gamma_Z(2)\sqrt{2/\Delta} > 0$ (for $a = Z$), and integrating $\{\mathcal{W}_s(\mathbf{k})\}_+$ against~\eqref{eq:chi}--\eqref{eq:dcomm} via validated $128$- and $144$-bit Arb quadrature in ordered-gap coordinates (Appendix~\ref{app:quadrature}), produces linear cap operators $A_a(\Delta) = \alpha_0(\Delta) I + \alpha_X(\Delta) T_X + \alpha_Z(\Delta) T_Z$ (with exact rational base-ledger coefficients and exact rational endpoint secant data for $a = Z$) satisfying $\frac{1}{2}\sum_s \int_{\BZ}\{\mathcal{W}_s(\mathbf{k})\}_+\,\mathrm{cap}_s(\mathbf{k})\,d\mathbf{k} \le \bar{\omega}(A_a(\Delta))$. Because $g = 1$ and $D_X^{(s)}$ is affine in $\Delta$ for $a = X$, $A_X(\Delta)$ is affine in $\Delta$; for $a = Z$, $g = \Delta$ and $D_Z^{(s)} = 6\bar{c}_X(1 + y_s)$ (where $\bar{c}_X := -c_X$), so scaling $\gamma_Z(\Delta) = \gamma_Z(2)\sqrt{2/\Delta}$ yields $A_Z(\Delta) = \sqrt{2/\Delta}\,\tilde{A}_Z$ where $\tilde{A}_Z := A_Z(2) = \alpha_0(2) I + \alpha_X(2) T_X$ ($\alpha_Z \equiv 0$, with $\alpha_0(2), \alpha_X(2) \ge 0$) is independent of $\Delta$.
+
+\smallskip\noindent\textit{3. Twelve-site star-of-David cluster, four-spin symmetries, and inner-ring stationarity.}
+On the $12$-site star-of-David cluster (central $6$-site hexagon plus $6$ outer leaves), define the nearest-neighbor averages $T_X := -\frac{1}{2|E_{\mathrm{cl}}|}\sum_{\langle u,v\rangle \in E_{\mathrm{cl}}}(X_u X_v + Y_u Y_v)$ and $T_Z := -\frac{1}{|E_{\mathrm{cl}}|}\sum_{\langle u,v\rangle \in E_{\mathrm{cl}}} Z_u Z_v$, so $\bar{\omega}(T_X) = \bar{c}_X := -c_X$, $\bar{\omega}(T_Z) = \bar{c}_Z := -c_Z$, and $\bar{\omega}(2T_X + \Delta T_Z) = -\frac{2}{3}\epsilon_0(\Delta) \ge -\frac{2}{3}\epsilon_{\mathrm{var}}^a(\Delta)$. For a nonnegative multiplier $\mu \ge 0$ and lower bound $b > 0$, we form the Hermitian $12$-site witness
+\begin{equation}\label{eq:witness}
+  M_a(\Delta) := \mathcal{W}_a - A_a(\Delta) - \mu\big(2T_X + \Delta T_Z + \tfrac{2}{3}\epsilon_{\mathrm{var}}^a(\Delta)I\big) + \mathrm{null}_{\mathrm{sym}} + \mathrm{null}_{\mathrm{stat}}(\Delta) - bI,
+\end{equation}
+where $\mathcal{W}_a$ is the Hamming-weight-conserving cluster operator with $\bar{\omega}(\mathcal{W}_a) = L_{\mathcal{W}}$ (using the $U(1)$-symmetrized pair $\frac{1}{2}(X_u X_v + Y_u Y_v)$ for $a = X$ and $Z_u Z_v$ for $a = Z$), $\mathrm{null}_{\mathrm{sym}}$ sums zero-expectation differences of $U(1)$-invariant $2$- and $4$-spin observables in identical lattice orbits, and $\mathrm{null}_{\mathrm{stat}}(\Delta)$ sums commutators $\frac{1}{32}[4H_{\mathrm{touch}}(\Delta), G]$ of real skew-symmetric, Hamming-weight-conserving, bit-flip-invariant generators $G$ supported strictly on the $6$ inner hexagon sites (whose incident bonds all lie inside the cluster, so that $\bar{\omega}([4H_{\mathrm{touch}}(\Delta), G]) = \bar{\omega}([4H_\Delta, G]) = 0$). Because every term in~\eqref{eq:witness} commutes with total $S^z$ and with bit flip $F_{\mathrm{flip}} = \prod_{u=1}^{12}\sigma_u^x$, $M_a(\Delta)$ block-diagonalizes by Hamming weight $k \in \{0, \dots, 12\}$ with sectors $k$ and $12 - k$ isospectral; thus certifying $M_a(\Delta) \succ 0$ on $k \in \{0, \dots, 6\}$ ($2{,}510$ pivots per endpoint, i.e., $5{,}020$ per two-endpoint segment) proves $M_a(\Delta) \succ 0$ on $(\mathbb{C}^2)^{\otimes 12}$.
+
+\smallskip\noindent\textit{4. Exact integer Schur complements and affine/secant continuation.}
+Scaling by $2^{51}$ and running exact signed $128$-bit integer lower Schur complements (Appendix~\ref{app:quadrature}) certifies $M_a(\Delta) \succ 0$ at every segment endpoint (with minimum exact $2^{51}$-scaled pivot numerators exceeding $1.54 \times 10^{13}$ on both innermost strip bridges). On each easy-plane segment, $M_X(\Delta)$ is affine in $\Delta$, so positivity at both endpoints certifies $M_X(\Delta) \succ 0$ and $m_X^2(\bar{\omega}_\Delta) > b$ for every real $\Delta$ in the segment. On each easy-axis segment $[\Delta_L, \Delta_R]$, we replace the convex factor $\sqrt{2/\Delta}$ in $A_Z(\Delta) = \sqrt{2/\Delta}\,\tilde{A}_Z$ by its linear upper secant $s_{\mathrm{sec}}(\Delta) \ge \sqrt{2/\Delta}$ through the outward-rounded endpoint values, obtaining the affine matrix $M_Z^{\mathrm{sec}}(\Delta) \succ 0$ on $[\Delta_L, \Delta_R]$. Taking $O = Z_u$ in perturbative positivity gives
+\[
+  0 \le \bar{\omega}_\Delta\big(Z_u[H_\Delta, Z_u]\big)
+  = -\frac{1}{2}\sum_{v \sim u} \bar{\omega}_\Delta(X_u X_v + Y_u Y_v)
+  = -3 c_X(\Delta) = 3\bar{c}_X(\Delta),
+\]
+so $\bar{c}_X(\Delta) \ge 0$, and because $\tilde{A}_Z = \alpha_0(2)I + \alpha_X(2)T_X$ has $\alpha_Z = 0$ and $\alpha_0(2), \alpha_X(2) \ge 0$, we obtain $\bar{\omega}_\Delta(\tilde{A}_Z) = \alpha_0(2) + \alpha_X(2)\bar{c}_X(\Delta) \ge 0$. Hence $s_{\mathrm{sec}}(\Delta)\bar{\omega}_\Delta(\tilde{A}_Z) \ge \sqrt{2/\Delta}\,\bar{\omega}_\Delta(\tilde{A}_Z)$, which proves $0 < \bar{\omega}_\Delta(M_Z^{\mathrm{sec}}(\Delta)) \le m_Z^2(\bar{\omega}_\Delta) - b$ across $[\Delta_L, \Delta_R]$.
+\end{proof}
+
+\begin{table}[t!]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.95cm} c >{\raggedleft\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{3.25cm} >{\raggedright\arraybackslash}p{4.95cm}@{}}
+\toprule
+\textbf{Anisotropy Range $\Delta$} & $a$ & \textbf{Bound on $m_a^2(\Delta)$} & \textbf{Variational Certificate} & \textbf{Exact Verification Method} \\
+\midrule
+$\Delta = 0$ (Quantum XY) & $X$ & $> 1/100$ & $3$-layer Pythagorean circuit & $6$-site exact rational pivots \\
+$[0,\, 8/25] = [0,\, 0.32]$ & $X$ & $> 1/1000$ & $4$-layer circuit & $12$-site cluster (static), $128$-bit Arb, $5{,}020$ pivots \\
+$[8/25,\, 2/5] = [0.32,\, 0.40]$ & $X$ & $> 1/20000$ & $7$-layer circuit & $12$-site cluster + stat., $128$-bit Arb, $5{,}020$ pivots \\
+$[2/5,\, 203/500] = [0.40,\, 0.406]$ & $X$ & $> 1/100000$ & $8$-layer circuit & $12$-site cluster, $144$-bit Duffy quad., $5{,}020$ pivots \\
+$[203/500,\, 821/2000] = [0.406,\, 0.4105]$ & $X$ & $> 1/100000$ & $8$-layer circuit & $12$-site cluster + $4$th-shell $H_L{-}H_S$, $5{,}020$ pivots \\
+$[821/2000,\, 47/100] = [0.4105,\, 0.47]$ & $X$ & $> 1/100000$ & $W{=}10, \chi{=}512$ strip-MPS & Raw-tensor CPU replay ($41$ RDMs, $5{,}020$ pivots) \\
+\midrule
+$[13399/10000,\, 2731/2000] = [1.3399,\, 1.3655]$ & $Z$ & $> 1/200000$ & $W{=}10, \chi{=}1024$ strip-MPS & Raw-tensor CPU replay ($41$ RDMs, $5{,}020$ pivots) \\
+$[2731/2000,\, 1367/1000] = [1.3655,\, 1.367]$ & $Z$ & $> 1/200000$ & $7$-layer circuit & $12$-site cluster + $4$th-shell $H_L{-}H_S$, $5{,}020$ pivots \\
+$[1367/1000,\, 11/8] = [1.367,\, 1.375]$ & $Z$ & $> 1/10000$ & $7$-layer circuit & $12$-site cluster, $144$-bit Duffy quad., $5{,}020$ pivots \\
+$[11/8,\, 7/5] = [1.375,\, 1.40]$ & $Z$ & $> 1/10000$ & $6$-layer circuit & $12$-site cluster + stat., $128$-bit Arb, $5{,}020$ pivots \\
+$[7/5,\, 2] = [1.40,\, 2.00]$ & $Z$ & $> 1/1000$ ($> 1/25$ at $2$) & $4$-layer ($3$-layer at $2$) circuit & $12$-site cluster, $5{,}020$ pivots ($6$-site rational at $2$) \\
+$[2,\, 11/4] = [2.00,\, 2.75]$ & $Z$ & $> 81/50000$ & $3$-layer circuit reuse & Monotone linear continuation of $\Delta = 2$ (Thm.~\ref{thm:tail}) \\
+$[11/4,\, \infty) = [2.75,\, \infty)$ & $Z$ & $> 1/100$ & Classical N\'eel + Anderson star & Exact check $9{,}610{,}000 < 9{,}676{,}800$ (Thm.~\ref{thm:tail}) \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{Complete piecewise continuous lower bounds on $m_a^2(\Delta)$ ($a \in \{X, Z\}$) across $\Delta \in [0, 0.47] \cup [1.3399, \infty)$ (Theorems~\ref{thm:intervals} and~\ref{thm:tail}). On the two innermost strip-MPS bridges, the minimum exact $2^{51}$-scaled integer pivot numerators at the left and right endpoints are $3.93{\times}10^{14}$ / $1.549{\times}10^{13}$ (easy-plane) and $3.059{\times}10^{14}$ / $4.600{\times}10^{14}$ (easy-axis).}
+\label{tab:segments}
+\end{table}
+
+\begin{theorem}[Self-Contained Closure of the Half-Line $\Delta \in {[2, \infty)}$]\label{thm:tail}
+Combining the $\Delta = 2$ certificate with Anderson's $4$-site star lower bound~\cite{Anderson1951} and the classical N\'eel variational state proves ground-state easy-axis N\'eel order for every $\Delta \in [2, \infty)$:
+\begin{enumerate}
+  \item For every $\Delta \in [2, \frac{11}{4}]$, $m_Z^2(\Delta) > \frac{1}{25} - \frac{1919}{1000}\cdot\frac{1}{50} = \frac{81}{50000} = 0.00162 > \frac{1}{1000}$.
+  \item For every $\Delta \in [\frac{11}{4}, \infty)$, using the certified integral enclosure $I_{\BZ} := \int_{\BZ} (1 - y_+(\mathbf{k})^2)^{-1/2}\,d\mathbf{k} < \frac{31}{20} = 1.55$,
+  \begin{equation}\label{eq:tail}
+    m_Z^2(\Delta) \ge \frac{1}{4} - \frac{I_{\BZ}}{\sqrt{24(\Delta - 1)}} \ge \frac{1}{4} - \frac{I_{\BZ}}{\sqrt{42}} > 0.0108 > \frac{1}{100}.
+  \end{equation}
+\end{enumerate}
+Together with Theorem~\ref{thm:intervals}, this establishes rigorous ground-state long-range order across $\Delta \in [0, \frac{47}{100}] \cup [\frac{13399}{10000}, \infty)$ completely self-contained, without relying on Ozeki, Nishimori, and Tomita~\cite{ONT1989}.
+\end{theorem}
+
+\begin{proof}
+Theorems~\ref{thm:gdom}--\ref{thm:stieltjes} hold verbatim for every fixed $\Delta > 2$ (all crossing weights $\beta\Delta, \beta > 0$ remain positive).
+
+\smallskip\noindent\textit{1. Interval $[2, \frac{11}{4}]$.}
+Working in the $C_{6v}$-averaged state $\bar{\omega}_\Delta$ (Lemma~\ref{lem:c6v}), evaluate the certified positive-definite $6$-site operator $M_Z^{(6)}(2) = \mathcal{W}_Z^{(6)} - A_Z(2) - \mu(2T_X + 2T_Z + \frac{2}{3}(-0.839)I) + \mathrm{null}_Z - \frac{1}{25}I \succ 0$ ($\mu = \frac{1919}{1000}$) in $\bar{\omega}_\Delta$, where $\mathrm{null}_Z$ consists solely of $\Delta$-independent lattice-orbit differences (no stationarity commutators), so $\bar{\omega}_\Delta(\mathrm{null}_Z) = 0$ identically for every $\Delta \ge 2$. As proved in Step~4 of Theorem~\ref{thm:intervals}, $\bar{c}_X(\Delta) = -c_X(\Delta) \ge 0$, so $\bar{\omega}_\Delta(A_Z(2)) \ge 0$ and $\bar{\omega}_\Delta(A_Z(\Delta)) = \sqrt{2/\Delta}\,\bar{\omega}_\Delta(A_Z(2)) \le \bar{\omega}_\Delta(A_Z(2))$ for $\Delta \ge 2$. The $3$-layer Pythagorean circuit (gate angle $(17, 144, 145)$) yields $E_Z(\Delta) = -2x - \Delta z = E_Z(2) - (\Delta - 2)z$ (in the notation of Theorem~\ref{thm:intervals}, $2x = e_x - e_y$ and $z = e_z$) with $x = \frac{778494904164}{9294114390625}$, $z = \frac{232160277450015465924778563}{691044498448181720703125000} > \frac{67}{200}$, and $E_Z(2) < -\frac{839}{1000}$. Thus $2\bar{c}_X(\Delta) + \Delta \bar{c}_Z(\Delta) = -\frac{2}{3}\epsilon_0(\Delta) \ge -\frac{2}{3}E_Z(\Delta) > \frac{839}{1500} + (\Delta - 2)\frac{67}{300}$. Subtracting $(\Delta - 2)\bar{c}_Z(\Delta)$ and using $\bar{c}_Z(\Delta) \le \frac{1}{4} = \frac{75}{300}$ gives
+\[
+  2\bar{c}_X(\Delta) + 2\bar{c}_Z(\Delta) > \frac{839}{1500} - (\Delta - 2)\frac{2}{75} \ge \frac{839}{1500} - \frac{1}{50}
+  \qquad \forall \Delta \in \left[2, \frac{11}{4}\right],
+\]
+whence $0 < \bar{\omega}_\Delta(M_Z^{(6)}(2)) \le m_Z^2(\bar{\omega}_\Delta) - \frac{1}{25} + \frac{1919}{1000}\cdot\frac{1}{50}$, giving $m_Z^2(\omega_\Delta) > \frac{81}{50000}$.
+
+\smallskip\noindent\textit{2. Half-line $[\frac{11}{4}, \infty)$.}
+By Anderson's $4$-site star lower bound~\cite{Anderson1951} at $\Delta = 1$, $H_{\mathrm{star}} = \sum_{j=1}^3 \mathbf{S}_0\cdot\mathbf{S}_j \succeq -\frac{5}{4}I$, yielding $2\bar{c}_X(\Delta) + \bar{c}_Z(\Delta) \le \frac{5}{12}$ in every state. By the classical N\'eel trial state, $\epsilon_0(\Delta) \le -\frac{3}{8}\Delta$, i.e., $2\bar{c}_X(\Delta) + \Delta \bar{c}_Z(\Delta) \ge \frac{1}{4}\Delta$. Subtracting the second inequality from $\Delta$ times the first gives
+\[
+  2(\Delta - 1)\bar{c}_X(\Delta) \le \left(\frac{5}{12} - \frac{1}{4}\right)\Delta = \frac{\Delta}{6}
+  \implies \frac{\bar{c}_X(\Delta)}{2\Delta} \le \frac{1}{24(\Delta - 1)} \le \frac{1}{42}
+  \qquad \forall \Delta \ge \frac{11}{4}.
+\]
+Applying Theorem~\ref{thm:stieltjes}(2) with constant weight $w \equiv 1$ ($L_{\mathcal{W}} = \frac{1}{4}$) and $\frac{1}{2}\big(\sqrt{\frac{1+y_+}{1-y_+}} + \sqrt{\frac{1-y_+}{1+y_+}}\big) = (1 - y_+^2)^{-1/2}$ gives $m_Z^2(\Delta) \ge \frac{1}{4} - \sqrt{\frac{\bar{c}_X(\Delta)}{2\Delta}}\,I_{\BZ} \ge \frac{1}{4} - \frac{I_{\BZ}}{\sqrt{42}}$. Summing exact $128$-bit Arb enclosures in ordered-gap coordinates (Appendix~\ref{app:quadrature}) certifies
+\[
+  \frac{895044106958966578423}{590295810358705651712}
+  \le I_{\BZ}
+  \le \frac{223797137744248682319}{147573952589676412928}
+  < \frac{31}{20} = 1.55
+\]
+($1.51626369 < I_{\BZ} < 1.51650840$). By exact integer arithmetic,
+\[
+  \frac{(31/20)^2}{42} = \frac{961}{16800} < \frac{576}{10000} = \left(\frac{24}{100}\right)^2
+  \qquad (9{,}610{,}000 < 9{,}676{,}800),
+\]
+proving $m_Z^2(\Delta) > \frac{1}{4} - \frac{24}{100} = \frac{1}{100}$ for every $\Delta \ge \frac{11}{4}$.
+\end{proof}
+
+\section{The Isotropic Heisenberg Point (\texorpdfstring{$\Delta = 1$}{Delta = 1}): Bootstrap Diagnostics and Structural Barriers}\label{sec:iso}
+
+To investigate the remaining open gap $(\frac{47}{100}, \frac{13399}{10000})$ and the isotropic Heisenberg point $\Delta = 1$, we build an exact rational quantum bootstrap pipeline combining our certified ceiling $\epsilon_0(1) \le -0.54303921576240337590$ with $J = 3$ Stieltjes caps, symmetry-reduced moment and excitation matrices, joint Fej\'er--Riesz spatial-weight optimization, and exact integer dual Gram certification.
+
+\subsection{Track-I \texorpdfstring{$C_{6v} \times SU(2)$}{C6v x SU(2)} Reduction and Certified Dual Lower Bounds}\label{subsec:track1}
+
+\begin{proposition}[Exact Integer $C_{6v} \times SU(2)$ Reduction and Marshall Positivity]\label{prop:reduction}
+In any real, translation-, $C_{6v}$-, and spin-symmetry-preserving thermodynamic ground state (of $H_1 = \frac{1}{4}\sum_{\langle u,v\rangle}\boldsymbol{\sigma}_u\cdot\boldsymbol{\sigma}_v$ with $SU(2)$ invariance in~(1)--(2), and of $H_\Delta$ for any $\Delta \ge 0$ in~(3)):
+\begin{enumerate}
+  \item Around the canonical hexagon $H_0 = \{B(0,0), A(1,0), B(1,0), A(1,1), B(0,1), A(0,1)\}$, every character of $C_{6v} = \langle C_6, \sigma_x\rangle$ is an integer; for the $2$D irreps $\Gamma \in \{E_1, E_2\}$, the reflection-even rank-$1$ partner projector $12P_{\Gamma,+} = \sum_{k=0}^5\sum_{m=0}^1 \chi_\Gamma(C_6^k)\,C_6^k\sigma_x^m$ has pure integer weights in $\{-2, -1, 1, 2\}$ (the $\sigma_x = -1$ partner gives an identical block by Schur's lemma).
+  \item Encoding Pauli strings on a finite cluster by binary support vectors $\mathbf{a}, \mathbf{b} \in \{0, 1\}^n$ as $(\sigma^x)^{\mathbf{a}}(\sigma^z)^{\mathbf{b}}$ (with $\sigma_u^x\sigma_u^z = -i\sigma_u^y$), Ward identities and $S_3$ axis relabeling reduce all even-weight $SU(2)$-invariant Pauli expectations through $8$ sites with pure integer coefficients (generic dimensions matching the even-index Riordan numbers $1, 1, 3, 15, 91$). Choosing real $m = 0$ spin-$j$ tensors ($j \in \{0, 1, 2\}$, multiplying odd-$Y$ Hermitian tensors by $i$) keeps symmetric and skew-symmetric basis columns jointly coupled in each $(j, \Gamma)$ block, yielding real symmetric PSD moment blocks $M_{ab} = \omega(V_a^T V_b) \succeq 0$, excitation blocks $P_{ab} = \omega(V_a^T[H_1, V_b]) \succeq 0$, and exact stationarity equalities.
+  \item Under the bipartite gauge $U_B^{(z)} = \prod_{v\in\Lambda_B}\sigma_v^z$, $\tilde{H}_\Delta = U_B^{(z)} H_\Delta U_B^{(z)\dagger}$ has nonpositive off-diagonal $Z$-basis entries; hence any weak-$*$ limit of the Marshall-positive finite-volume symmetric projections $\rho_N$ obeys $(-1)^{|\mathcal{S}\cap\Lambda_B|}\omega(\prod_{u\in \mathcal{S}}\sigma_u^x) \ge 0$ for every finite site subset $\mathcal{S} \subset \Lambda$ and all $\Delta \ge 0$, together with sign-definite local density-matrix entries.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1)~The conjugacy-class characters of $C_{6v} \cong D_6$ take values in $\{0, \pm 1, \pm 2\}$, with $\chi_\Gamma(C_6^k \sigma_x) = 0$ for $\Gamma \in \{E_1, E_2\}$, so $P_{\Gamma,+} = \frac{1}{2}(I + \sigma_x)P_\Gamma$ reduces to $\frac{1}{12}\sum_{k=0}^5\sum_{m=0}^1 \chi_\Gamma(C_6^k)C_6^k\sigma_x^m$ with integer weights in $\{-2, -1, 1, 2\}$; because $C_6$ and $\sigma_x$ act irreducibly on $\Gamma$ and commute with $H_1$, Schur's lemma identifies the $\sigma_x = \pm 1$ partner blocks.
+(2)~Every real $m = 0$ tensor $V_a$ constructed from real symmetric even-$Y$ strings or real skew-symmetric $i\cdot(\text{odd-}Y)$ strings satisfies $V_a^\dagger = V_a^T$, so $M_{ab} = \omega(V_a^\dagger V_b) = \omega(V_a^T V_b)$ and $P_{ab} = \omega(V_a^\dagger[H_1, V_b]) = \omega(V_a^T[H_1, V_b])$ are real symmetric and positive semidefinite by GNS positivity and ground-state perturbative positivity; invariance under infinitesimal $SU(2)$ rotations $\omega([S^{\alpha}_{\mathrm{tot}}, O]) = 0$ and axis permutations yields integer linear relations reducing every even-weight correlation into the invariant subspace of dimension equal to the even-index Riordan number.
+(3)~On each bond $\langle u, v\rangle$ ($u \in \Lambda_A, v \in \Lambda_B$), $U_B^{(z)} h_{uv}(\Delta) U_B^{(z)\dagger} = -(X_u X_v + Y_u Y_v) + \Delta Z_u Z_v$ has off-diagonal matrix elements $-1/2 \le 0$ in the $Z$-eigenbasis within each fixed-$S^z$ sector. By Perron--Frobenius on each irreducible sector, the finite-volume symmetric ground-state projection $\tilde{\rho}_N = U_B^{(z)}\rho_N U_B^{(z)\dagger}$ is the uniform average of rank-$1$ projections $|\psi_m\rangle\langle\psi_m|$ onto the unique entrywise-positive ground states of the ground-energy $S^z$-sectors, and is therefore entrywise nonnegative in the $Z$-basis. Since $U_B^{(z)}\!\left((-1)^{|\mathcal{S}\cap\Lambda_B|}\prod_{u\in\mathcal{S}}\sigma_u^x\right)\!U_B^{(z)\dagger} = \prod_{u\in\mathcal{S}}\sigma_u^x$ is entrywise nonnegative in the $Z$-basis, its expectation in $\tilde{\rho}_N$---namely $(-1)^{|\mathcal{S}\cap\Lambda_B|}\Tr\!\left(\rho_N\prod_{u\in\mathcal{S}}\sigma_u^x\right)$---is nonnegative and passes to any weak-$*$ limit $\omega$.
+\end{proof}
+
+Coupling Proposition~\ref{prop:reduction} with validated $528$-panel two-band $J = 3$ Duffy quadrature, joint Fej\'er--Riesz Toeplitz weights, and exact integer dual Gram factor replays $Z_b = B_b B_b^T / S_{\mathrm{grid}}^2 \succeq 0$ (details in Appendix~\ref{app:quadrature}) produces six certified unconditional dual lower bounds on $m_Z^2(1)$ at $\epsilon_0(1) \le -0.5430392157$ (Table~\ref{tab:iso}). Every witness is verified byte-for-byte in duplicate from integer factors alone (and the $151{,}195$-column witness is additionally checked by an independent Python-integer pairing).
+
+\begin{table}[t!]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.00cm} r r r >{\raggedright\arraybackslash}p{3.90cm}@{}}
+\toprule
+\textbf{Isotropic $\Delta = 1$ Bootstrap Model} & \textbf{Cols} & \textbf{Exact Floor on $m_Z^2(1)$} & \textbf{Residual} & \textbf{Verification Notes} \\
+\midrule
+Tier-1 ($C_{6v}\times SU(2)$, Two-Toeplitz $J{=}3$) & $20{,}402$ & $-0.028070065486$ & $1.95\times 10^{-7}$ & Duplicate integer factor replay \\
+Range-$24$ ($C_{6v}\times SU(2)$, sharp $J{=}3$) & $23{,}465$ & $-0.015955883480$ & $1.79\times 10^{-7}$ & Duplicate integer factor replay \\
+Range-$24$ + $10$-site \& $12$-site RDMs & $34{,}939$ & $\mathbf{-0.015037508075}$ & $8.26\times 10^{-5}$ & Strongest certified dual witness (cluster pen.\ $2.97{\times}10^{-8}$) \\
+Expanded Tier-2 ($J{=}3$ + $\cos 3\theta$ weight) & $151{,}195$ & $-0.018522215241$ & $7.54\times 10^{-6}$ & $>11{,}000\times$ residual reduction; indep.\ Python pairing \\
+Track-II $D_2\times SU(2)$ + $\Theta_0$-RP (lean) & --- & $-0.016594668744$ & $2.99\times 10^{-7}$ & Indep.\ $D_2$ witness (coarser than $C_3$-avg.\ $-0.015955883480$) \\
+Track-II $D_2\times SU(2)$ + $\Theta_0$-RP (deep) & --- & $-0.018852445731$ & $2.92\times 10^{-6}$ & Indep.\ $D_2$ witness (coarser than $C_3$-avg.\ $-0.015955883480$) \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{Certified exact integer dual lower bounds on $m_Z^2(1) = \frac{1}{3}m_{\Neel}^2(1)$ at $\epsilon_0(1) \le -0.5430392157$ (see Appendix~\ref{app:verify} for archive model tags). All six floors are negative, confirming that these certified dual witnesses do not establish positive order at $\Delta = 1$.}
+\label{tab:iso}
+\end{table}
+
+\begin{proposition}[Certified Two-Sided Full Hexagon Excitation Bounds on the $12$-Site Cluster]\label{prop:h6}
+On the isotropic $12$-site star-of-David cluster relaxation with $SU(2)\times C_{6v}$ symmetry, trace one, $16$ translation- and symmetry-induced duplicate-placement equalities equating equivalent subcluster expectations, and $\epsilon_0(1) \le -0.5430392157$, let $C(\ell)$ denote the average staggered one-component spin correlation over all $3\ell$ sites in the graph-distance-$\ell$ shell. Let $L_{\mathrm{stat}} \le S_{\mathrm{stat}} \le F_{\mathrm{exc}}$ denote the minima under static density-matrix positivity alone, static positivity $+$ inner-hexagon stationarity ($\rank 3$ after symmetry reduction), and static positivity $+$ full $4{,}096$-operator inner-hexagon excitation positivity $\omega(O^\dagger[H_1, O]) \ge 0$ for every operator $O$ supported on the central $6$-site hexagon (block-diagonalized into $35$ highest-weight $SU(2)$ frames of spin ranks $0, \dots, 6$ after tracing out the six outer leaves, with the identity operator $I$ giving an exact null vector in the trivial-irrep block since $[H_1, I] = 0$). Exact rational dual lower and primal upper witnesses verified by $192$-bit Arb LDL elimination ($12{,}356$ strictly positive pivots) enclose all four objectives to widths below $8.2 \times 10^{-8}$ (Table~\ref{tab:h6}).
+\end{proposition}
+
+\begin{proof}
+For each objective, the static-only primal witness is an exact rational $12$-site density matrix satisfying trace one, all $16$ duplicate-placement equalities, $\epsilon_0(1) \le -0.5430392157$, and strict positive definiteness of the static $12$-site density-matrix blocks (certifying an upper bound on $L_{\mathrm{stat}}$). The full-excitation primal witness additionally certifies that all $35$ highest-weight $SU(2)$ inner-hexagon excitation blocks $\omega(O^\dagger[H_1, O])$ are positive semidefinite on the full $4{,}096$-operator space and strictly positive definite after quotienting the identity direction $\mathbb{C} I$: in the trivial-irrep ($j = 0, A_1$) excitation block $B$, exact integer arithmetic checks $B v_I = 0$ for the lifted identity vector $v_I$, and deleting the row and column of largest $|v_I|$ entry produces a principal submatrix whose strict positive definiteness under $192$-bit Arb LDL elimination proves $B \succeq 0$ with $\ker B = \mathrm{span}\{v_I\}$ (certifying an upper bound on $F_{\mathrm{exc}}$, and hence on $S_{\mathrm{stat}}$). The matching static and stationary dual witnesses certify strict positive definiteness of their dual slack blocks under the same $192$-bit Arb LDL check ($12{,}356$ strictly positive pivots in total across the primal and dual certificates), yielding unconditional lower bounds on $L_{\mathrm{stat}}$ and $S_{\mathrm{stat}}$ (and hence on $F_{\mathrm{exc}}$; verified in branch~1 of Appendix~\ref{app:verify}).
+\end{proof}
+
+\begin{table}[t!]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}l c c r@{}}
+\toprule
+\textbf{Objective} & \textbf{Static Minimum $L_{\mathrm{stat}}$} & \textbf{Interval Enclosing $S_{\mathrm{stat}}$ and $F_{\mathrm{exc}}$} & \textbf{Max Gain $F_{\mathrm{exc}} - S_{\mathrm{stat}}$} \\
+\midrule
+$C(2)$ & $[0.04149738206,\, 0.04149745488]$ & $[0.04442676202,\, 0.04442684398]$ & $< 8.20 \times 10^{-8}$ \\
+$C(3)$ & $[0.02668903859,\, 0.02668909697]$ & $[0.02823608897,\, 0.02823614218]$ & $< 5.33 \times 10^{-8}$ \\
+$C(4)$ & $[0.00404854492,\, 0.00404861689]$ & $[0.00551631462,\, 0.00551637366]$ & $< 5.91 \times 10^{-8}$ \\
+$C(2)+C(3)+C(4)$ & $[0.07795646931,\, 0.07795654075]$ & $[0.08244735042,\, 0.08244739991]$ & $< 4.95 \times 10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{Certified $192$-bit Arb two-sided bounds on short-range staggered correlations in the isotropic $12$-site star-of-David relaxation (Proposition~\ref{prop:h6}; endpoints rounded outward to $11$ decimal places).}
+\label{tab:h6}
+\end{table}
+
+\subsection{Structural Diagnosis: Why \texorpdfstring{$\Delta = 1$}{Delta = 1} Remains Open on the Honeycomb Lattice}\label{subsec:diagnosis}
+
+Four quantitative diagnostics illuminate why our current isotropic moment cones stop at $-0.01504$ whereas the square lattice crosses $+7.63\times 10^{-4}$~\cite{Chadha2026}:
+\begin{enumerate}
+  \item \emph{Hypothetical energy-sensitivity probe.} Comparing two hypothetical energy inputs---$-0.54304$ (just below our certified ceiling) and $-0.54455$ (near the QMC benchmark $-0.544545(195)$ per site from $-0.36303(13)$ per bond~\cite{Low2009})---over $2{,}000$ finite-iteration primal-dual steps shifts the numerical primal score by only $+0.000132$ (range-$24$) and $+0.000055$ (with $10$/$12$-site clusters), and corrected dual estimates by $+0.000251$ and $+0.000234$. Although primal constraint residuals ($1.5\times 10^{-3}$ to $3.3\times 10^{-3}$) exceed these shifts, this finite-iteration experiment provides no indication that energy tightening alone bridges the $-0.01504$ gap.
+  \item \emph{Local $6$-site excitation dynamics adds $< 5\times 10^{-8}$ over stationarity.} Proposition~\ref{prop:h6} proves rigorously for the isolated $12$-site relaxation that while inner-hexagon stationarity lifts $C(2)+C(3)+C(4)$ by $+0.00449$, imposing all $4{,}096$ hexagon excitation inequalities adds less than $5\times 10^{-8}$.
+  \item \emph{State adaptation erases frozen-ED $J = 3$ gains on small clusters.} By Proposition~\ref{prop:nogo}, $J = 2$ never improves on $J = 1$; at $J = 3$, high-precision interior-point solves ($< 3\times 10^{-7}$ gap, $< 10^{-10}$ residual) on the stationary $12$-site cluster plus three supplementary $6$-site path clusters show that frozen $24$-site exact-diagonalization $J = 3$ tangents score worse than $J = 1$ across $\Delta \in \{0.45, 0.50, 1.25, 1.30\}$, and even pointwise optimal two-node $\mathrm{cap}_3$ remains negative ($-0.02468$ at $1.30$, $-0.04893$ at $1.25$) because the relaxed state inflates loosely constrained fifth-commutator moments $m_5$, driving $\mathrm{cap}_3 \to \sqrt{Am_1}$.
+  \item \emph{Long-range correlation decay and coordination-$3$ reflection-positivity geometry.} The isotropic honeycomb staggered magnetization squared ($m_X^2 \approx 0.0239$ from $m \approx 0.2677$~\cite{Castro2006}) is roughly $24\%$ smaller than on the square lattice ($m_X^2 \approx 0.0314$ from $m \approx 0.3070$~\cite{Sandvik1997}). On Track-I ($C_{6v}$-averaged) cones lacking $\Theta_0$-RP blocks, unconverged primal iterates exhibit rapid midrange decay of collinear/armchair staggered correlations along $\bm{\delta}_0$, violating even the collinear/armchair $2\times 2$ reflection-positivity minor $C_{\mathrm{coll}}(2\ell + 1) \ge C_{\mathrm{coll}}(\ell + 1)^2 / C_{\mathrm{coll}}(1)$ at $\ell = 5, 7$. Because the honeycomb lattice forbids simultaneous $C_3$ and zero-twist RP (Remark~\ref{rem:torus}), enforcing full-depth $\Theta_0$-RP directly on $\omega_0$ requires a $D_2$-only catalogue (with $\sigma_x = \pm 1$ splitting of $R_{ab} = \omega_0(A_a\Theta_0(A_b)) \succeq 0$ via $\Theta_0((\sigma^x)^{\mathbf{a}}(\sigma^z)^{\mathbf{b}}) = (-1)^{|\mathbf{a}|+|\mathbf{b}|}(\sigma^x)^{r(\mathbf{a})}(\sigma^z)^{r(\mathbf{b})}$) combined with $2$D directional weights (Proposition~\ref{prop:weights}) and converged multi-hexagon excitation cones.
+\end{enumerate}
+
+All QMC means, exact-diagonalization spectra, and unconverged primal SDP iterates in this subsection are exploratory diagnostics only and enter no rigorous inequality in Theorems~\ref{thm:gdom}--\ref{thm:tail} or Propositions~\ref{prop:nogo}, \ref{prop:weights}, \ref{prop:reduction}, and~\ref{prop:h6}.
+
+\section{Discussion}\label{sec:discussion}
+
+Our results move the rigorous phase diagram of the two-dimensional spin-$1/2$ honeycomb XXZ antiferromagnet from the single 1989 easy-axis ray $\Delta > 2.55$~\cite{ONT1989} to the continuous domain $[0, 0.47] \cup [1.3399, \infty)$---providing the first rigorous proof for the spin-$1/2$ honeycomb quantum XY model ($\Delta = 0$), shrinking the open interval by nearly two-thirds, and certifying a thermodynamic ground-state energy ceiling at $\Delta = 1$ within $0.28\%$ of the quantum Monte Carlo central estimate~\cite{Low2009}. Conceptually, the per-direction zero-twist reflection-positivity plus random local Kraus route (Theorems~\ref{thm:gdom} and~\ref{thm:kraus}) removes the finite-torus obstruction on non-Bravais bipartite lattices without inverting $H_\Delta - E_0$, while the even-$J$ Stieltjes no-go theorem (Proposition~\ref{prop:nogo}) and the $< 5\times 10^{-8}$ local hexagon excitation ceiling (Proposition~\ref{prop:h6}) explain why two natural refinements---even-order Stieltjes caps and further single-hexagon excitations on the isolated $12$-site cluster---do not close the isotropic point.
+
+What remains open is sharply localized: the intermediate interval $(0.47, 1.3399)$ surrounding the $SU(2)$-symmetric Heisenberg point $\Delta = 1$. Following the square-lattice preprint of Chadha et al.~\cite{Chadha2026}, these results motivate two nested open questions---targeting first the central isotropic point and then the surrounding anisotropy gap---together with a structural conjecture isolating what appears to be needed to cross $m_Z^2(1) > 0$:
+
+\begin{openquestion}[Ground-State N\'eel Order at the Isotropic Spin-$1/2$ Honeycomb Point ($\Delta = 1$)]\label{oq:iso}
+Does there exist a certified finite-level quantum bootstrap certificate proving $m_Z^2(1) > 0$ for the 2D spin-$1/2$ isotropic honeycomb Heisenberg antiferromagnet $H_1$?
+\end{openquestion}
+Establishing $m_Z^2(1) > 0$ would resolve the last major bipartite 2D spin-$1/2$ nearest-neighbor Heisenberg model left open after the square-lattice proof of Chadha et al.~\cite{Chadha2026}.
+
+\begin{openquestion}[Closing the Intermediate Anisotropy Gap $\Delta \in (\frac{47}{100}, \frac{13399}{10000})$]\label{oq:gap}
+Can the continuous certified order domain $[0, \frac{47}{100}] \cup [\frac{13399}{10000}, \infty)$ be bridged continuously across the remaining gap $(\frac{47}{100}, \frac{13399}{10000})$?
+\end{openquestion}
+Closing this gap would give the first rigorous proof of zero-temperature long-range magnetic order across the entire phase diagram $\Delta \in [0, \infty)$ of the 2D spin-$1/2$ honeycomb XXZ antiferromagnet.
+
+Taken together, the four structural diagnostics of Section~\ref{subsec:diagnosis}---insensitivity to further energy tightening, exhaustion of single-hexagon excitation gains on the isolated $12$-site cluster, state adaptation of $J = 3$ caps on small clusters, and violation of collinear reflection-positivity minors in Track-I cones---suggest that long-range reflection-positivity constraints are the primary missing ingredient, motivating the following conjecture:
+
+\begin{conjecture}[Sufficiency of Full-Depth $D_2$-RP and Multi-Hexagon Moment Cones at $\Delta = 1$]\label{conj:d2rp}
+A Track-II $D_2 \times SU(2)$ bootstrap combining our certified isotropic energy ceiling at $\Delta = 1$, $\epsilon_0(1) \le -0.54303921576240337590$, full-depth half-plane $\Theta_0$-RP moment blocks $R^{(j,\pm)} \succeq 0$ enforcing collinear log-convexity out to $\ell \ge 15$, band-diagonal 2D directional weights $\mathcal{W}(\mathbf{k}) = \phi_0(\mathbf{k})I_2 + \phi_1(\mathbf{k})A(\mathbf{k})$, and multi-hexagon excitation blocks (converged to primal-dual tolerance $< 10^{-5}$) suffices to cross $m_Z^2(1) > 0$.
+\end{conjecture}
+Testing Conjecture~\ref{conj:d2rp} directly addresses the main structural bottleneck identified in Section~\ref{subsec:diagnosis} without requiring further variational energy optimization or higher-order $J \ge 5$ Stieltjes caps.
+
+\section*{Acknowledgments}
+
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\appendix
+\section{Proof of \texorpdfstring{Lemma~\ref{lem:contraction}}{Lemma 5.2} (Fixed-Point Contraction and Cayley-Inverse Bounds)}\label{app:contraction}
+
+\begin{proof}[Proof of Lemma~\ref{lem:contraction}]
+\textit{Part 1.} Each blockwise integer product rounds every entry to nearest on $U^{-1} = 2^{-58}$ (error $\le 1/(2U)$). In $\widehat{G}_i$, the two separately rounded slice products incur total entrywise error $\le 1/U$ across at most $(d_{\mathrm{in}}^{(i)})^2$ entries in the diagonal charge blocks, hence Frobenius error $\|\widehat{G}_i - G_i\|_F \le d_{\mathrm{in}}^{(i)}/U$, giving $\|G_i - I\|_\op \le \|G_i - I\|_F \le \|\widehat{G}_i - I\|_F + d_{\mathrm{in}}^{(i)}/U = (\|R_i\|_F + d_{\mathrm{in}}^{(i)})/U = b_i$. Therefore $(1 - b_i)I \preceq G_i \preceq (1 + b_i)I$, so $0 \preceq D_i = I - (1 + b_i)^{-1}G_i \preceq \frac{2b_i}{1+b_i}I$ and $\|D_i\|_\op \le 2b_i$.
+
+For arbitrary complex (including non-Hermitian) matrices $X, Y$, work under the Hilbert--Schmidt pairing $\langle L, R\rangle_{\mathrm{HS}} := \Tr(L^\dagger R)$ (equal to $\Tr(L^T R)$ on real matrices). Any CPTP map $\mathcal{F}_i$ has Stinespring dilation $\mathcal{F}_i^*(Y) = S^\dagger(Y\otimes I)S$ ($S^\dagger S = I$), giving $\|\mathcal{F}_i^*(Y)\|_\op \le \|Y\|_\op$ and, by trace duality ($\|M\|_{1\to 1} = \|M^*\|_{\infty\to\infty}$), $\|\mathcal{F}_i(X)\|_1 \le \|X\|_1$. Selecting a single physical matrix element $\mathcal{F}_i^{(\alpha_1,\alpha_2)}(X) := (\langle \alpha_1|\otimes I)\mathcal{F}_i(X)(|\alpha_2\rangle\otimes I)$ multiplies on left and right by norm-one maps, so $\|\mathcal{F}_i^{(\alpha_1,\alpha_2)}(X)\|_1 \le \|X\|_1$, and its Hilbert--Schmidt adjoint $\mathcal{F}_i^{*(\alpha_1,\alpha_2)}(Y) = \mathcal{F}_i^*(|\alpha_1\rangle\langle \alpha_2|\otimes Y)$ satisfies $\|\mathcal{F}_i^{*(\alpha_1,\alpha_2)}(Y)\|_\op \le \|Y\|_\op$. Writing $\mathcal{B}_i$ for either $\mathcal{E}_i$ or a single-pair branch $\mathcal{F}_i^{(\alpha_1,\alpha_2)}$, and $\widetilde{\mathcal{B}}_i$ for its unpatched counterpart, $\|a_i V_i X V_i^T\|_1 \le a_i\|V_i\|_\op^2\|X\|_1 = a_i\|G_i\|_\op\|X\|_1 \le \|X\|_1$, and both partial trace and single-block extraction preserve $\|a_i\widetilde{\mathcal{B}}_i(X)\|_1 \le \|X\|_1$. Since $1 - a_i = b_i a_i$ and $|\Tr(D_i X)| \le 2b_i\|X\|_1$,
+\[
+  \big\|\widetilde{\mathcal{B}}_i(X) - \mathcal{B}_i(X)\big\|_1
+  \le b_i\big\|a_i\widetilde{\mathcal{B}}_i(X)\big\|_1 + |\Tr(D_i X)|
+  \le 3b_i\|X\|_1 \qquad \forall X,
+\]
+and by Hilbert--Schmidt duality, $\|\widetilde{\mathcal{B}}_i^*(Y) - \mathcal{B}_i^*(Y)\|_\op \le 3b_i\|Y\|_\op$ for all $Y$.
+
+In each transfer step, charge-sector injection in both legs ensures that for each physical index $\alpha \in \{0, 1\}$, distinct input sectors map to distinct output sectors, so the active intermediate and output blocks of each triple product $K_1 M K_2$ form pairwise disjoint submatrices of total size $\le d_{\mathrm{virt}}^2$; hence each rounded multiplication incurs Frobenius error $\le d_{\mathrm{virt}}/(2U)$. Because $\|K_2\|_\op \le \sqrt{1 + b_i}$, one triple product incurs Frobenius rounding error $\le \frac{d_{\mathrm{virt}}}{2U}(1 + \sqrt{1 + b_i})$, and summing over at most two physical paths gives $\|\widehat{\mathcal{E}}_i(M) - \widetilde{\mathcal{E}}_i(M)\|_F \le \frac{d_{\mathrm{virt}}}{U}(1 + \sqrt{1 + b_i}) \le \frac{3d_{\mathrm{virt}}}{U}$ (valid for $b_i \le 3$; $b_i < 10^{-6}$ is checked explicitly). Converting Frobenius to trace norm costs at most $\sqrt{d_{\mathrm{out}}^{(i)}}$; applying this with $\|\widehat{\mathcal{E}}_i(\sigma_i) - \sigma_{i+1}\|_F = \|N_i\|_F/U$ and the $3b_i$ patch bound to $X = \sigma_i$ ($\|\sigma_i\|_1 = 1$) proves Part~1.
+
+\smallskip\noindent\textit{Part 2.} Let $M_t$ denote the exact CPTP-contracted matrix after $t \le 5W$ steps and $\widehat{M}_t$ its rounded dyadic counterpart, initialized at $M_0 = \widehat{M}_0 = \sigma_{\mathrm{start}}$ ($\|M_t\|_1 \le 1$ forward) or $M_0 = \widehat{M}_0 = I$ ($\|M_t\|_\op \le 1$ backward), so $e_0 = 0$. Writing $\|\cdot\|_*$ for $\|\cdot\|_1$ forward (Frobenius-to-trace factor $\le \sqrt{d_{\mathrm{virt}}}$) or $\|\cdot\|_\op$ backward ($\|\cdot\|_\op \le \|\cdot\|_F \le 3d_{\mathrm{virt}}/U \le 3d_{\mathrm{virt}}\sqrt{d_{\mathrm{virt}}}/U$), we have $\|\widehat{M}_t\|_* \le 1 + e_t$, and
+\[
+  \widehat{M}_{t+1} - M_{t+1}
+  = \big(\widehat{M}_{t+1} - \widetilde{\mathcal{B}}_t(\widehat{M}_t)\big)
+    + \big(\widetilde{\mathcal{B}}_t(\widehat{M}_t) - \mathcal{B}_t(\widehat{M}_t)\big)
+    + \mathcal{B}_t(\widehat{M}_t - M_t)
+\]
+gives $e_{t+1} \le 3d_{\mathrm{virt}}\sqrt{d_{\mathrm{virt}}}/U + 3 b_{\max}(1 + e_t) + e_t$, hence $\|\widehat{L} - L\|_1 \le E_{\mathrm{cut}}$ and $\|\widehat{R} - R\|_\op \le E_{\mathrm{cut}}$ at the cut. By H\"older's inequality, $|\Tr(\widehat{L}^T\widehat{R}) - \Tr(L^T R)| \le 2E_{\mathrm{cut}} + E_{\mathrm{cut}}^2$; adding at most $d_{\mathrm{virt}}^2$ blockwise rounded inner-product errors ($\le 1/(2U)$ each) proves $|\widehat{\rho}_{rc} - \rho_{rc}^{\mathrm{exact}}| \le \varepsilon_{\mathrm{entry}}$.
+
+\smallskip\noindent\textit{Part 3.} For any $n\times n$ RDM error $E_\rho := \widehat{\rho} - \rho^{\mathrm{exact}}$, $\|E_\rho\|_1 \le \sqrt{n}\|E_\rho\|_F \le n^{3/2}\varepsilon_{\mathrm{entry}}$, yielding $\eta_{\mathrm{pair}} = 8\varepsilon_{\mathrm{entry}}$ ($n = 4$) and $\eta_{\mathrm{side}} = 32\sqrt{32}\,\varepsilon_{\mathrm{entry}}$ ($n = 32$, dominating $n = 16$ and preserved under dual Pauli insertion since each Pauli axis matrix has unit operator norm). For the two-strip product $\rho_{\mathrm{env}} = \rho_0\otimes\rho_1$, the product error $E_{\mathrm{env}} := \widehat{\rho}_{\mathrm{env}} - \rho_{\mathrm{env}}^{\mathrm{exact}}$ satisfies $\|E_{\mathrm{env}}\|_1 \le 2\eta_{\mathrm{side}} + \eta_{\mathrm{side}}^2 = \eta_{\mathrm{prod}}$. Since $\Omega_{\mathrm{skew}}^T = -\Omega_{\mathrm{skew}}$, $(I + \Omega_{\mathrm{skew}})^T(I + \Omega_{\mathrm{skew}}) = I + \Omega_{\mathrm{skew}}^T \Omega_{\mathrm{skew}} \succeq I$ gives $\|(I + \Omega_{\mathrm{skew}})^{-1}\|_\op \le 1$, so $\widehat{Q} - Q_{\mathrm{exact}} = (I + \Omega_{\mathrm{skew}})^{-1}((I + \Omega_{\mathrm{skew}})\widehat{Q} - (I - \Omega_{\mathrm{skew}}))$ yields $\|\widehat{Q} - Q_{\mathrm{exact}}\|_\op \le \|\widehat{Q} - Q_{\mathrm{exact}}\|_F \le \varepsilon_{\mathrm{gate}}$ and $\|\widehat{Q}\|_\op \le 1 + \varepsilon_{\mathrm{gate}}$. Hence for every norm-one Pauli operator $O$ on the gate support, $\|\widehat{Q}^T O \widehat{Q} - Q_{\mathrm{exact}}^T O Q_{\mathrm{exact}}\|_\op \le (2 + \varepsilon_{\mathrm{gate}})\varepsilon_{\mathrm{gate}} = \eta_{\mathrm{gate}}$ and $\|\widehat{Q}^T O \widehat{Q}\|_\op \le (1 + \varepsilon_{\mathrm{gate}})^2$, so each incident bond incurs error at most $\frac{1}{4}(\eta_{\mathrm{gate}} + (1 + \varepsilon_{\mathrm{gate}})^2\eta_{\mathrm{prod}})$ per axis. Summing over the $6W - 16$ bare bonds and $16$ incident bonds per $4W$-site supercell proves Part~3.
+\end{proof}
+
+\section{Validated Quadrature, Exact Integer Schur Complements, and Dual Gram Polishing}\label{app:quadrature}
+
+\subsection*{Ordered-gap coordinates and fourth-shell angular integration}
+To integrate $\{\mathcal{W}_s(\mathbf{k})\}_+$ against the first-moment AM--GM tangent cap rigorously, sort the three circular phase gaps $b \le a \le c$ ($a + b + c = 1$) of $1 + e^{ik_1} + e^{ik_2}$ and parametrize $a = r(3 - \xi)/6$, $b = r\xi/3$ on $(r, \xi) \in [0, 1]^2$, giving normalized area density $2r\,dr\,d\xi$ ($r\,dr\,d\xi$ after two-band averaging) and $y_+^2 = 1 - \frac{4}{9}[\sin^2(\pi a) + \sin^2(\pi b) + \sin^2(\pi(a + b))]$. Direct differentiation gives $\partial y_+^2/\partial a = -\frac{8\pi}{9}\sin(\pi r)\cos(\pi b) \le 0$, $\partial y_+^2/\partial b \le 0$, and $\partial y_+^2/\partial\xi = -\frac{8\pi r}{54}\sin(\pi b)(\cos(\pi r) + 2\cos(\pi b)) \le 0$ (since $b \le 1/3 \implies \cos(\pi b) \ge 1/2$). Consequently, $h_{\mathrm{gap}} := \sqrt{1 - y_+^2}/r$ increases weakly in $\xi$ (since $\partial y_+^2/\partial\xi \le 0$ at fixed $r$), while monotonicity of $\mathrm{sinc}$ on $[0, \pi]$ shows $h_{\mathrm{gap}}$ decreases weakly in $r$. Four corner evaluations therefore enclose $y_+$ and $h_{\mathrm{gap}}$ rigorously on every cell (including the $r = 0$ edge, where $r/\sqrt{1 - y_+} = \sqrt{1 + y_+}/h_{\mathrm{gap}}$ cancels the $1/r$ pole, and $I_{\BZ} = \iint_{[0,1]^2} \frac{2}{h_{\mathrm{gap}}}\,dr\,d\xi$ in Theorem~\ref{thm:tail}(2)). Setting $P = \pi(a - b)$, $Q = \pi(a + b)$, $U_c = \cos Q$, and $V_c = \cos P$ expresses
+\[
+  3(H_L - H_S) = (2V_c^2 - 1)(4U_c^2 - 3) + 8U_c^4 - 8U_c^2 + 1 - 2V_c(4U_c^3 - 3U_c)
+\]
+purely in ordered-gap coordinates. On outer segments, $4$-corner $128$-bit Arb integration on an $8192\times 1024$ grid (or $144$-bit validated Duffy repricing on $[\frac{2}{5}, \frac{203}{500}]$ and $[\frac{1367}{1000}, \frac{11}{8}]$) encloses the cap coefficients; on the four angular segments, adaptive subdivision to depth $10$ pairs complex-rectangle $128$-bit tensor Gauss--Legendre error bounds on strictly positive boxes with direct interval enclosure on boundary boxes (normalized error allowance $2^{-24}$). Whenever a fixed rational cap slope $\hat{\alpha}$ approximates a certified slope enclosure $[\alpha_{\min}, \alpha_{\max}]$ with maximum endpoint distance $\varepsilon_{\mathrm{sl}} := \max(|\hat{\alpha} - \alpha_{\min}|, |\alpha_{\max} - \hat{\alpha}|)$, the universal spin-$1/2$ bond bounds $|\bar{c}_X|, |\bar{c}_Z| \le \frac{1}{4}$ ensure $|\alpha - \hat{\alpha}|\,|\bar{c}_a| \le \frac{1}{4}\varepsilon_{\mathrm{sl}}$ regardless of the sign of $\bar{c}_a$ (with the factor $(1 + \Delta)$ on the easy-plane branch, where each quadrature slope multiplies both $\bar{c}_X$ and $\Delta\bar{c}_Z$ or $\bar{c}_Z$ and $\Delta\bar{c}_X$), absorbing the full slope-rounding reserve rigorously into the constant intercept term of $A_a(\Delta)$ in exact rational arithmetic.
+
+\subsection*{Exact signed $128$-bit integer lower Schur complements}
+Scaling~\eqref{eq:witness} by $D_{\mathrm{int}} = 2^{51}$, taking exact rational floors of all coefficients, and subtracting spectral-norm reserves ($1$ per symmetric partial permutation, $\|K_{\mathrm{comm}}\|_\infty$ per commutator) gives a symmetric integer matrix $A^{(0)} \preceq D_{\mathrm{int}} M_a(\Delta)$. At elimination step $k$ with positive integer pivot $p > 0$ and trailing dimension $d_{\mathrm{tr}} = n - k - 1$, replacing $S_{\mathrm{exact}} = C - \frac{1}{p} b b^T$ by
+\[
+  A^{(k+1)}_{ij} := C_{ij} - \left\lceil \frac{b_i b_j}{p} \right\rceil - d_{\mathrm{tr}}\,\delta_{ij} \qquad (i \le j),
+\]
+in signed $128$-bit integer arithmetic with strict $64$-bit overflow checks and undefined-behavior sanitization ensures that $E := S_{\mathrm{exact}} - A^{(k+1)}$ has $E_{ii} \ge d_{\mathrm{tr}}$ and $|E_{ij}| < 1$ ($i \neq j$), hence $E \succ 0$ by Gershgorin's theorem. Backward induction from positivity of all integer pivots proves $A^{(0)} \succ 0$, and hence $M_a(\Delta) \succ 0$.
+
+\subsection*{Validated two-band $J = 3$ Duffy quadrature and integer dual Gram certification}
+The following quadrature and dual-polishing machinery backs solely the negative $\Delta = 1$ diagnostic lower bounds of Section~\ref{sec:iso} (Table~\ref{tab:iso}) and enters no positive LRO proof in Theorems~\ref{thm:intervals}--\ref{thm:tail}. On the symmetry-reduced quarter-Brillouin zone $(P, Q) \in [0, \pi]\times[0, \pi/2]$ with $(k_1, k_2) = (P + Q, P - Q)$, set $u_{\mathrm{bz}} = 2\cos Q \in [0, 2]$ and $x = |1 + u_{\mathrm{bz}} e^{iP}| \in [0, 3]$, parametrized on $(t, z) \in [0, 1]^2$ by the inner branch $x = 1 - t^2$ ($L_{\mathrm{br}} = x, d_{\mathrm{br}} = 1, D_{\mathrm{br}} = 2t$), the outer branch $x = 1 + 2\sin^2(\frac{\pi t}{2})$ ($L_{\mathrm{br}} = \cos^2(\frac{\pi t}{2}), d_{\mathrm{br}} = \cos(\frac{\pi t}{2}), D_{\mathrm{br}} = 2\pi\sin(\frac{\pi t}{2})$), and $u_{\mathrm{bz}} = |x - 1| + 2L_{\mathrm{br}}\sin^2(\frac{\pi z}{2})$. The per-band half-BZ measure becomes $\frac{1}{2}d\mathbf{k} = \frac{2}{\pi}\frac{x d_{\mathrm{br}} D_{\mathrm{br}}}{\sqrt{R_1 R_2 R_3 R_4}}\,dt\,dz$ with $R_1 = 2(|x - 1| + L_{\mathrm{br}}\sin^2(\frac{\pi z}{2}))$, $R_2 = |x - 1| + 2L_{\mathrm{br}}\cos^2(\frac{\pi z}{2})$, $R_3 = 1 + x + u_{\mathrm{bz}}$, and $R_4 = 2 + u_{\mathrm{bz}}$. Factoring the $J = 3$ Stieltjes root product $p = \xi_1\xi_2$ from~\eqref{eq:pab} as $p = d_{\mathrm{br}}\tilde{V}$ (with $\tilde{V} > 0$ smooth and nonvanishing at $t = 1$) cancels $d_{\mathrm{br}}$ in $(2p\sigma^3)^{-1}$ and eliminates the $y_+ \to 1$ infrared pole on the outer acoustic band via $d_{\mathrm{br}}^2/[6(1 - y_+)] \equiv \frac{1}{4}$, while Duffy maps $(t, z_{\mathrm{loc}}) = (r, r u_{\mathrm{d}})$ and $(r u_{\mathrm{d}}, r)$ (with $z_{\mathrm{loc}} = z$ near $(0, 0)$ and $z_{\mathrm{loc}} = 1 - z$ near $(0, 1)$) render all $19$ integrand components---the products of the four rational $J = 3$ cap coefficients $(\lambda, \alpha_1, \alpha_3, \alpha_5)$ of~\eqref{eq:pab} with the odd-moment and Chebyshev basis functions across both bands---holomorphic on $(r, u_{\mathrm{d}}) \in [0, 1]^2$. Complex-ball (\texttt{Acb}) evaluation on Bernstein ellipses $E_\rho\times E_\rho$ certifies the $n\times n$ tensor Gauss--Legendre error $8M\rho^{-2n}/(1 - \rho^{-1})$ across $528$ panels for Chebyshev degrees through $24$ on the $2^{-62}$ grid, jointly optimizing $w(y) = w_+(y) - w_-(y)$ via two Fej\'er--Riesz Toeplitz PSD blocks with upward-rounded diagonal reserves absorbing all quadrature and rounding radii.
+
+Given exact integer factor matrices $B_b \in \mathbb{Z}^{d_b\times d_b}$ at scale $S_{\mathrm{grid}} = 2^{46}$ ($2^{40}$ in the earlier fixed-weight formulation), the dual PSD multiplier $Z_b = B_b B_b^T / S_{\mathrm{grid}}^2 \succeq 0$ holds identically with zero floating-point eigenvalue assumptions. Contracting against the exact rational constraint matrix yields pre-normalization constant $r_0$, non-atom residuals $r_j$ ($1 \le j \le N$), unnormalized atom coefficient $c_{\mathrm{atom}} > 0$ on $4m_Z^2$, and cluster Gershgorin penalty $p_{\mathrm{cl}} \ge 0$ ($2.97\times 10^{-8}$ for the cluster witness; $0$ otherwise); since every non-atom Pauli correlation expectation satisfies $|y_j| \le 1$, this yields the unconditional exact rational floor $m_Z^2 \ge \frac{1}{4c_{\mathrm{atom}}}(r_0 - \sum_{j=1}^N |r_j| - p_{\mathrm{cl}})$. Stationarity residuals are polished by projecting a reference multiplier onto the dual cone via subtraction-free centered L-BFGS and convex cone averaging before exact integer replay.
+
+\FloatBarrier
+\section{Verification Guide and Mandatory Four-File Archival Supplement}\label{app:verify}
+
+All computer-assisted certificates in Sections~\ref{sec:strip}--\ref{sec:iso} are backed by a mandatory four-file archival supplement (total $345.8\text{ MB} = 329.8\text{ MiB}$; pinned by exact byte sizes and SHA-256 digests in Table~\ref{tab:archives}; deposited together on Zenodo with permanent archival DOI alongside this preprint, with the companion GitHub repository hosting the manuscript, verification guide, and direct DOI link to the four binary archives). Every branch replays deterministically on a single 64-bit Linux CPU core under Python~3.14, NumPy~2.3.5, SciPy~1.16.3, \texttt{python-flint}~0.9.0 (Arb/Acb), \texttt{opt-einsum}~3.4.0, and \texttt{g++} with flags \texttt{-std=c++17} \texttt{-O3} \texttt{-shared} \texttt{-fPIC} \texttt{-fsanitize=undefined} \texttt{-fno-sanitize-recover=all}. The frozen archival bundles retain their original internal script banners (\texttt{Version 1.10} in the top-level replay drivers \texttt{replay.py} and \texttt{lines/replay\_lines.py} and the companion \texttt{README.md}, and \texttt{Version 1.00} in the module scripts); the SHA-256 digests in Table~\ref{tab:archives} uniquely pin the certified artifacts.
+
+\smallskip
+\paragraph{\textbf{Code-to-paper cross-reference.}}
+In the archival scripts, the strip-MPS contraction frame (Section~\ref{subsec:brickwall}) is implemented in \nolinkurl{lines/verifystrip.py} (\texttt{read\_isometry} and \texttt{step}, with zero burn-in $n_b = 0, d_0 = 0$), and the signed pair operators~\eqref{eq:staggeredframe} are evaluated in \nolinkurl{lines/seamverify.py} and \nolinkurl{lines/axisstrip.py} (\texttt{bare}, \texttt{seam\_terms}, \texttt{axisstrip.terms}, and \texttt{signed\_trace}). In Lemma~\ref{lem:contraction}, $Q_{\mathrm{int}}$, $\eta_{\mathrm{pair}}$, $\eta_{\mathrm{side}}$, $\eta_{\mathrm{prod}}$, and $\eta_{\mathrm{gate}}$ correspond to \texttt{proxy}, \texttt{pair\_loss}, \texttt{side\_loss}, \texttt{product\_loss}, and \texttt{perturb}; \texttt{seamverify.py} feeds the $160$-bit Arb enclosure of $\varepsilon_{\mathrm{gate}}$ directly into the ledger (while \texttt{gate\_defect\_upper} in the JSON receipt is a separately rounded summary field), and $r_{\mathrm{iso}} = \mathrm{upper}/10^{20} - c(1)$ is rounded upward once on the full sum. Exact rational coefficients for the two anisotropic strip-MPS affine ceilings in Table~\ref{tab:strips} are stored in \nolinkurl{lines/X512/energy.json} and \nolinkurl{lines/Z1024/energy.json}. The $12$-site star-of-David cluster is named \texttt{sun} in the archive. The complete map of finite-depth circuit matching sequences in Table~\ref{tab:segments} (with hexadecimal color labels \texttt{a}$= 10$, \texttt{b}$= 11$) is: \texttt{012} ($3$-layer, $\Delta = 0$ and $\Delta = 2$, in \nolinkurl{points/transport.py}); \texttt{0120} ($4$-layer, $[0, 0.32]$ and $[1.40, 2]$, in \nolinkurl{wide/witnesses.json}); \texttt{012012} ($6$-layer, $[1.375, 1.40]$, in \nolinkurl{wide/witnesses.json}); \texttt{3645012} ($7$-layer, $[0.32, 0.40]$, in \nolinkurl{wide/witnesses.json}); \texttt{9ab0121} ($7$-layer, $[1.367, 1.375]$ and $[1.3655, 1.367]$, in \nolinkurl{lines/receipt.json} and \nolinkurl{lines/angle_receipt.json}); and \texttt{36b80125} ($8$-layer, $[0.40, 0.406]$ and $[0.406, 0.4105]$, in \nolinkurl{lines/receipt.json} and \nolinkurl{lines/angle_receipt.json}). The two $6$-site point certificates ($\Delta = 0$ and $\Delta = 2$, including $M_Z^{(6)}(2)$ feeding Theorem~\ref{thm:tail}(1)) have their cap inputs validated by \nolinkurl{points/wedge.py} and their exact rational positivity witnesses certified by \nolinkurl{points/six.py} against \nolinkurl{points/expected.json}; the interval circuits are checked by \nolinkurl{wide/checkwide.py} and \nolinkurl{lines/checkwide.py} (documented in \nolinkurl{wide/methods.md}). The six isotropic models in Table~\ref{tab:iso} correspond to \texttt{tier1}, \texttt{long24+tl3\_sharp}, \texttt{long24+tl3\_sharp+hex+sun}, \nolinkurl{tier2long/tlb3+cos3}, \texttt{d2\_lean}, and \texttt{d2\_deep}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.85cm} r >{\raggedright\arraybackslash}p{4.75cm} >{\raggedright\arraybackslash}p{5.55cm}@{}}
+\toprule
+\textbf{Mandatory Archival File} & \textbf{Bytes} & \textbf{SHA-256 Digest} & \textbf{Verification Scope} \\
+\midrule
+\texttt{honeycomb-xxz-lro-}\newline\texttt{replay-v1.tar.gz} & $12{,}696{,}890$ & \texttt{c3fb2cbde7915ce32c4ea557e58e2322}\newline\texttt{fe77b38e4d4c0d857c9599735b3d105f} & Compact core ($255$-file manifest): all $10$ intervals ($50{,}200$ integer pivots; outer $8$ end-to-end, inner $2$ downstream), $\Delta = 0, 2$, both Theorem~\ref{thm:tail} tail intervals ($I_{\BZ} < 31/20$), downstream Theorem~\ref{thm:strip} energy ledgers from precomputed RDMs, Proposition~\ref{prop:h6} $192$-bit Arb hexagon excitation brackets ($12{,}356$ pivots), $6$ isotropic receipts (+ \texttt{-{}-bootstrap} full rebuild). \\[3pt]
+\texttt{honeycomb-strip-}\newline\texttt{X512-v1.tar} & $41{,}205{,}760$ & \texttt{086f3e7baffd58e94285c667f89eb894}\newline\texttt{2c2181fd286cbea4aa154999ffb53e5e} & \textbf{Mandatory} raw-tensor CPU replay for $[0.4105, 0.47]$ ($W{=}10, \chi{=}512$): $\{V_i, \sigma_i\} \to 144$-bit channels, $41$ RDMs, $160$-bit ledger, $5{,}020$ pivots (see caption for full angular output digest). \\[3pt]
+\texttt{honeycomb-strip-}\newline\texttt{Z1024-v1.tar} & $61{,}880{,}320$ & \texttt{396488da1ebab943d2d83e088b1606ff}\newline\texttt{c7a05a62ad378271a57fa5173c27eda5} & \textbf{Mandatory} raw-tensor CPU replay for $[1.3399, 1.3655]$ ($W{=}10, \chi{=}1024$): $\{V_i, \sigma_i\} \to 144$-bit channels, $41$ RDMs, $160$-bit ledger, $5{,}020$ pivots (see caption for full angular output digest). \\[3pt]
+\texttt{honeycomb-isotropic-}\newline\texttt{2048-v1.npz} & $230{,}042{,}073$ & \texttt{45697bbd5bb3d0adf6ec782ec05131e0}\newline\texttt{dd0bd96faf3b495c636f67ded212b5f4} & \textbf{Mandatory} raw $\chi = 2048$ isotropic tensors for end-to-end certification of $\epsilon_0(1) \le -0.54303921576240337590$ (rebuilds Gram record $+$ all $41$ RDMs). \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{Complete mandatory four-file archival supplement required for full end-to-end certification of Theorems~\ref{thm:strip}--\ref{thm:tail} and Propositions~\ref{prop:reduction}--\ref{prop:h6}. Expected angular output SHA-256 digests: {\scriptsize\texttt{2944af98d07199cb4d7f53476b5ae92e94a2b86c0bd20e686949ab3e4e23421a}} (\texttt{X512}) and {\scriptsize\texttt{dcce4bcba1ae67f27214bc1b05e35a12e0448b4282f542fcce3e2260f9f0e2bc}} (\texttt{Z1024}).}
+\label{tab:archives}
+\end{table}
+
+\FloatBarrier
+\smallskip
+\paragraph{\textbf{Complete end-to-end replay commands.}}
+Place all four archival files in one directory, verify their SHA-256 digests against Table~\ref{tab:archives}, extract the compact archive \nolinkurl{honeycomb-xxz-lro-replay-v1.tar.gz} (whose driver \texttt{replay.py} automatically verifies its internal \texttt{SHA256SUMS} manifest), enter the extracted directory, and run the four independent branches inside a fresh Python~3.14 virtual environment:
+{\footnotesize
+\begin{verbatim}
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install -r requirements.txt
+# 1. Compact core replay (8-20 min, 3 GiB RAM):
+python3 replay.py
+# 2. Mandatory raw-tensor replays for strip-MPS LRO bridges (10-15 min each):
+tar xf ../honeycomb-strip-X512-v1.tar  && python3 honeycomb-strip-X512-v1/replay.py
+tar xf ../honeycomb-strip-Z1024-v1.tar && python3 honeycomb-strip-Z1024-v1/replay.py
+# 3. Mandatory raw-tensor isotropic chi=2048 check (41 independent RDMs):
+python3 replay.py --isotropic-state ../honeycomb-isotropic-2048-v1.npz
+# 4. Separate rebuild of the six Section 7.1 diagnostic bounds (12 GiB RAM):
+python3 replay.py --bootstrap
+\end{verbatim}}
+Full certification of Theorem~\ref{thm:strip} requires running branches~2 and~3 (proving that the channel defect bound $\delta_{\mathrm{ch}}$ and all $41$ integer RDMs originate from the same dyadic tensors $\{V_i, \sigma_i\}$); branch~1 alone verifies all finite-depth circuit intervals, $\Delta = 0, 2$, both Theorem~\ref{thm:tail} easy-axis tail intervals, all Proposition~\ref{prop:h6} hexagon excitation brackets, downstream Theorem~\ref{thm:strip} energy ledgers from precomputed RDMs, and diagnostic arithmetic.
+
+\FloatBarrier
+\begin{thebibliography}{19}
+
+\bibitem{AKLT1988}
+I.~Affleck, T.~Kennedy, E.~H.~Lieb, and H.~Tasaki,
+\emph{Valence bond ground states in isotropic quantum antiferromagnets},
+Commun.\ Math.\ Phys.\ \textbf{115} (1988), no.~3, 477--528,
+\href{https://doi.org/10.1007/bf01218021}{doi:10.1007/bf01218021}
+
+\bibitem{Anderson1951}
+P.~W.~Anderson,
+\emph{Limits on the energy of the antiferromagnetic ground state},
+Phys.\ Rev.\ \textbf{83} (1951), no.~6, 1260,
+\href{https://doi.org/10.1103/physrev.83.1260}{doi:10.1103/physrev.83.1260}
+
+\bibitem{Castro2006}
+E.~V.~Castro, N.~M.~R.~Peres, K.~S.~D.~Beach, and A.~W.~Sandvik,
+\emph{Site dilution of quantum spins in the honeycomb lattice},
+Phys.\ Rev.\ B \textbf{73} (2006), no.~5, 054422,
+\href{https://doi.org/10.1103/PhysRevB.73.054422}{doi:10.1103/PhysRevB.73.054422}
+
+\bibitem{Chadha2026}
+N.~Chadha, T.~Wang, P.~A.~Nosov, M.~G.~Scheer, and E.~Khalaf,
+\emph{Establishing N\'eel order in the square-lattice antiferromagnetic Heisenberg model: a bootstrap proof},
+preprint, November 2026,
+\href{https://arxiv.org/abs/2611.03241}{arXiv:2611.03241}
+
+\bibitem{DLS1978}
+F.~J.~Dyson, E.~H.~Lieb, and B.~Simon,
+\emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions},
+J.~Stat.\ Phys.\ \textbf{18} (1978), no.~4, 335--383,
+\href{https://doi.org/10.1007/bf01106729}{doi:10.1007/bf01106729}
+
+\bibitem{KLS1988}
+T.~Kennedy, E.~H.~Lieb, and B.~S.~Shastry,
+\emph{The $XY$ model has long-range order for all spins and all dimensions greater than one},
+Phys.\ Rev.\ Lett.\ \textbf{61} (1988), no.~22, 2582--2584,
+\href{https://doi.org/10.1103/PhysRevLett.61.2582}{doi:10.1103/PhysRevLett.61.2582}
+
+\bibitem{KT1993a}
+T.~Koma and H.~Tasaki,
+\emph{Symmetry breaking and long range order in Heisenberg antiferromagnets},
+Phys.\ Rev.\ Lett.\ \textbf{70} (1993), no.~1, 93--95,
+\href{https://doi.org/10.1103/physrevlett.70.93}{doi:10.1103/physrevlett.70.93}
+
+\bibitem{KT1993b}
+T.~Koma and H.~Tasaki,
+\emph{Symmetry breaking in Heisenberg antiferromagnets},
+Commun.\ Math.\ Phys.\ \textbf{158} (1993), no.~1, 191--214,
+\href{https://doi.org/10.1007/BF02097237}{doi:10.1007/BF02097237}
+
+\bibitem{KT1994}
+T.~Koma and H.~Tasaki,
+\emph{Symmetry breaking and finite-size effects in quantum many-body systems},
+J.~Stat.\ Phys.\ \textbf{76} (1994), nos.~3--4, 745--803,
+\href{https://doi.org/10.1007/bf02188685}{doi:10.1007/bf02188685}
+
+\bibitem{KK1988}
+K.~Kubo and T.~Kishi,
+\emph{Existence of long-range order in the $XXZ$ model},
+Phys.\ Rev.\ Lett.\ \textbf{61} (1988), no.~22, 2585--2587,
+\href{https://doi.org/10.1103/PhysRevLett.61.2585}{doi:10.1103/PhysRevLett.61.2585}
+
+\bibitem{Low2009}
+U.~L\"ow,
+\emph{Properties of the two-dimensional spin-$1/2$ Heisenberg model on a honeycomb lattice with interlayer coupling},
+Condens.\ Matter Phys.\ \textbf{12} (2009), no.~3, 497--506,
+\href{https://doi.org/10.5488/CMP.12.3.497}{doi:10.5488/CMP.12.3.497}
+
+\bibitem{Lukin2023}
+I.~V.~Lukin and A.~G.~Sotnikov,
+\emph{Variational optimization of tensor-network states with the honeycomb-lattice corner transfer matrix},
+Phys.\ Rev.\ B \textbf{107} (2023), no.~5, 054424,
+\href{https://doi.org/10.1103/PhysRevB.107.054424}{doi:10.1103/PhysRevB.107.054424}
+
+\bibitem{ONT1989}
+Y.~Ozeki, H.~Nishimori, and Y.~Tomita,
+\emph{Long-range order in antiferromagnetic quantum spin systems},
+J.~Phys.\ Soc.\ Jpn.\ \textbf{58} (1989), no.~1, 82--90,
+\href{https://doi.org/10.1143/jpsj.58.82}{doi:10.1143/jpsj.58.82}
+
+\bibitem{Sandvik1997}
+A.~W.~Sandvik,
+\emph{Finite-size scaling of the ground-state parameters of the two-dimensional Heisenberg model},
+Phys.\ Rev.\ B \textbf{56} (1997), no.~18, 11678--11690,
+\href{https://doi.org/10.1103/PhysRevB.56.11678}{doi:10.1103/PhysRevB.56.11678}
+
+\bibitem{Tasaki2019}
+H.~Tasaki,
+\emph{Long-range order, ``tower'' of states, and symmetry breaking in lattice quantum systems},
+J.~Stat.\ Phys.\ \textbf{174} (2019), no.~4, 735--761,
+\href{https://doi.org/10.1007/s10955-018-2193-8}{doi:10.1007/s10955-018-2193-8}
+
+\bibitem{Tasaki2020}
+H.~Tasaki,
+\emph{Physics and Mathematics of Quantum Many-Body Systems},
+Graduate Texts in Physics, Springer, Cham, 2020,
+\href{https://doi.org/10.1007/978-3-030-41265-4}{doi:10.1007/978-3-030-41265-4}
+
+\bibitem{WMH1991}
+H.-A.~Wischmann and E.~M\"uller-Hartmann,
+\emph{Extended proof of long-range order in the two-dimensional quantum spin-$1/2$ XXZ-model at $T=0$},
+J.~Phys.\ I France \textbf{1} (1991), no.~5, 647--657,
+\href{https://doi.org/10.1051/jp1:1991109}{doi:10.1051/jp1:1991109}
+
+\bibitem{WWO2023}
+J.~Wojtkiewicz, K.~Wohlfeld, and A.~M.~Ole\'s,
+\emph{Long-range order in the $XY$ model on the honeycomb lattice},
+Phys.\ Rev.\ B \textbf{107} (2023), no.~6, 064409,
+\href{https://doi.org/10.1103/physrevb.107.064409}{doi:10.1103/physrevb.107.064409}
+
+\bibitem{Yang2026}
+Q.~Yang and P.~Corboz,
+\emph{Efficient iPEPS simulation on the honeycomb lattice via QR-based corner transfer matrix renormalization group},
+Phys.\ Rev.\ B \textbf{113} (2026), no.~8, 085109,
+\href{https://doi.org/10.1103/9gmp-byx8}{doi:10.1103/9gmp-byx8}
+
+\end{thebibliography}
+
+\end{document}
