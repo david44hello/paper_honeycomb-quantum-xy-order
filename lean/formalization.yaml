@@ -1,0 +1,211 @@
+version: v0.4
+project:
+  name: >-
+    The Spin-1/2 Honeycomb Quantum XY Model Has Zero-Temperature Magnetic Order, Shrinking the 1989 XXZ Gap
+  description: >-
+    15 compared theorems on the antiferromagnetic spin-1/2 XXZ model with coupling Δ ≥ 0 on the infinite
+    honeycomb lattice, among them all six main theorems of the paper. A periodic-limit ground state is a limit
+    of the normalized ground-state projections of periodic domains with Følner cells, and m² is its squared
+    Néel order parameter for a spin component. (Theorem 2.2) Bulk Gaussian domination. For Δ ≥ 0, an ordering
+    component with coupling g > 0 and every real site field h that is periodic in both directions, the
+    ground-state energies per site e₀(h) and e₀(0) exist along every Følner sequence of finite sets of whole
+    unit cells, and e₀(h) ≥ e₀(0). (Theorem 3.1(1)) For Δ ≥ 0 and an ordering component with coupling g > 0:
+    the local variational inequality for every periodic-limit ground state ω, every field h of finite support
+    and every local observable B, and |ω(FB)|² ≤ κ/(2g) ω(B*[H,B]) with F = (τ,Kh), κ = (h,Kh). (Theorem
+    3.1(2)) For Δ ≥ 0, an ordering component with coupling g > 0, every periodic-limit ground state and every
+    field h of finite support: the GNS Hamiltonian is self-adjoint, the vector FΩ has exactly one spectral
+    measure, it has no atom at 0, and its inverse moment is at most κ/(2g). (Theorem 3.1(3)) For Δ ≥ 0, an
+    ordering component with coupling g > 0 and every periodic-limit ground state: the joint momentum-energy
+    spectral measure of the staggered spins exists, and the two-band infrared bound holds as an inequality of
+    positive matrix measures on the whole Brillouin zone. (Theorem 4.1(1)) For all ξ₁, ξ₂ > 0: the third-order
+    Stieltjes factorization with all coefficients, and the bound of the mass of a finite positive measure on
+    [0, ∞) with finite inverse and fifth moments by its inverse moment and its first, third and fifth moments.
+    (Theorem 4.1(1), saturation) For A > 0, m₁, m₃, m₅ ≥ 0 and positive discriminants the stated choice of the
+    two nodes gives the value (m₁ + A p)/σ, and a measure with two atoms attains it. (Theorem 4.1(2)) For Δ ≥
+    0, an ordering component with coupling g > 0 and every periodic-limit ground state: the squared order
+    parameter exists. The static structure factor is an atom at k = 0 plus an integrable part, whose bands
+    obey the caps of first and third order at almost every k. For Hermitian band-diagonal weights with real,
+    absolutely summable entries and w₊(0) = 1, and bounds c_s of the bands with integrable {w_s}₊ c_s, this
+    bounds the order parameter from below. (Proposition 4.2) A polynomial cap of degree at most 2k, k ≥ 1, is
+    a cap of degree below 2k plus one square, so an even order never improves the bound. The knots are
+    positive, and at full degree the two gaps have a common positive minimizer. (Theorem 5.1) The energy bound
+    of a strip state of even width W ≥ 6 for every Δ ≥ 0 and every even patch length L ≥ 10, its affine
+    ceilings for 0 ≤ Δ ≤ 1 and for Δ ≥ 1, the rotation inequality ε₀(Δ) ≤ (1+Δ)/2 ε₀(2/(1+Δ)) for 0 ≤ Δ < 1,
+    and for δ > 0 the real patch length that minimizes the isotropic bound. (Abstract and Table 1, Δ = 1)
+    ε₀(1) ≤ -0.543039. Hypothesis: IsotropicStripCheck. (Theorem 6.1) Every periodic-limit ground state has
+    long-range order: for the component X at Δ = 0 with m² > 1/100 and on [0, 47/100], for the component Z at
+    Δ = 2 with m² > 1/25 and on [13399/10000, 2], with the printed bounds on each interval. Hypothesis:
+    IntervalChecks (CircuitCheck, PlaneCheck, AxisCheck, PivotCheck, StripCheck). (Theorem 6.2(1)) m_Z² >
+    81/50000 for every periodic-limit ground state and every Δ in [2, 11/4]. Hypothesis: CircuitCheck,
+    AxisPointCheck. (Theorem 6.2(2)) I_BZ < 31/20, and m_Z² ≥ 1/4 - I_BZ/√(24(Δ-1)) > 0.0108 for every
+    periodic-limit ground state and every Δ ≥ 11/4. (Section 1.1, symmetry breaking) For Δ ≥ 0 and an ordering
+    component with coupling g > 0: if the squared order parameter m of a periodic-limit ground state is
+    positive, there are two infinite-volume ground states with the staggered magnetizations 2m/(1+m) and
+    -2m/(1+m) at every site. (Section 1.1, states) Periodic-limit ground states exist for every Δ. Theorems
+    6.1 and 6.2(1) and the bound at the isotropic point have named computer checks as hypotheses: exact
+    circuit energies, rational enclosures of integrals over the Brillouin zone, positive pivots of explicit
+    integer matrices, and the integer output of strip states. At the points Δ = 0 and Δ = 2 these are
+    statements about given numbers. For the segments and the strip states they say that data with the stated
+    results exist, and these data are public. Public programs (doi 10.5281/zenodo.25349143) have checked them,
+    and Lean does not repeat these computations.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, cond-mat.str-el, quant-ph]
+  msc2020: [82B10, 82B20, 81R40, 44A60]
+sources:
+- title: "The Spin-1/2 Honeycomb Quantum XY Model Has Zero-Temperature Magnetic Order, Shrinking the 1989 XXZ Gap"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25153411
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25153411
+  relationship: formalizes
+  note: >-
+    Preprint, first version December 13, 2026. The numbers of the theorems are those of version 3.
+- title: "Computer checks and strip tensors for the paper"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25349143
+  type: dataset
+  location: https://doi.org/10.5281/zenodo.25349143
+  relationship: background
+  note: >-
+    The programs and data behind the named computer checks.
+- title: "Phase Transitions in Quantum Spin Systems with Isotropic and Nonisotropic Interactions"
+  authors: [Freeman J. Dyson, Elliott H. Lieb, Barry Simon]
+  id: 10.1007/BF01106729
+  type: article
+  location: https://doi.org/10.1007/BF01106729
+  relationship: background
+  note: >-
+    Journal of Statistical Physics 18 (1978), 335-383. Reflection positivity and infrared bounds for quantum spins.
+- title: "The XY Model Has Long-Range Order for All Spins and All Dimensions Greater than One"
+  authors: [Tom Kennedy, Elliott H. Lieb, B. Sriram Shastry]
+  id: 10.1103/PhysRevLett.61.2582
+  type: article
+  location: https://doi.org/10.1103/PhysRevLett.61.2582
+  relationship: background
+  note: >-
+    Physical Review Letters 61 (1988), 2582. The first-order bound of the structure factor.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+status:
+  scope: >-
+    Compared are Theorems 2.2, 3.1, 4.1, 5.1, 6.1 and 6.2 in all their parts, Proposition 4.2, the energy
+    bound of the abstract at Δ = 1, the step from order to spontaneous symmetry breaking (Section 1.1), and
+    the existence of periodic-limit ground states. Theorems 6.1 and 6.2(1) and the bound at the isotropic
+    point have named computer checks as hypotheses: exact circuit energies, rational enclosures of integrals
+    over the Brillouin zone, positive pivots of explicit integer matrices, and the integer output of strip
+    states. At the points Δ = 0 and Δ = 2 these are statements about given numbers. For the segments and the
+    strip states they say that data with the stated results exist, and these data are public. Public programs
+    (doi 10.5281/zenodo.25349143) have checked them, and Lean does not repeat these computations. Of Lemmas
+    3.2 and 5.2 the library proves the parts that the theorems use (Lemma 5.2 for width W = 10). Not
+    formalized are the bootstrap bounds at the isotropic point (Propositions 7.1 and 7.2, beyond the
+    supporting results of the earlier library HoneycombXY), the other numbers of Tables 1 and 2 and all
+    comparisons with Monte Carlo data. Proposition 4.3 is in the earlier library as a statement on Laurent
+    polynomials. The comparator also compares 15 short lemmas that the definitions use.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    Theorem 2.2 is stated for fields that are periodic in both directions and along Følner sequences of finite
+    sets of whole unit cells, because for arbitrary growing volumes the limit can differ. States are positive
+    normalized functionals on the local observables, which is the same as states of the quasi-local
+    C*-algebra. The weights in Theorem 4.1(2) are Hermitian, with real and absolutely summable entries.
+    Theorem 6.2(1) is proved from two integrals at Δ = 2, the circuit energy and a positive six-site matrix,
+    with the same number 81/50000. For the segments of Theorem 6.1 the hypothesis says that a record with the
+    stated properties exists, and the ten records are written out in the library. For the strip states it says
+    that integer tensors with the printed results exist, and the guide names the public files. For the two
+    states with broken symmetry Lean states the magnetization at every site, and not their translation
+    invariance.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: HoneycombXXZ
+  statements:
+  - source: "Theorem 2.2: Bulk Gaussian domination. For Δ ≥ 0, an ordering component with coupling g > 0 and every real site field h that is periodic in both directions, the ground-state energies per site e₀(h) and e₀(0) exist along every Følner sequence of finite sets of whole unit cells, and e₀(h) ≥ e₀(0)."
+    lean: HoneycombXXZ.theorem_2_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1(1): For Δ ≥ 0 and an ordering component with coupling g > 0: the local variational inequality for every periodic-limit ground state ω, every field h of finite support and every local observable B, and |ω(FB)|² ≤ κ/(2g) ω(B*[H,B]) with F = (τ,Kh), κ = (h,Kh)."
+    lean: HoneycombXXZ.theorem_3_1_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1(2): For Δ ≥ 0, an ordering component with coupling g > 0, every periodic-limit ground state and every field h of finite support: the GNS Hamiltonian is self-adjoint, the vector FΩ has exactly one spectral measure, it has no atom at 0, and its inverse moment is at most κ/(2g)."
+    lean: HoneycombXXZ.theorem_3_1_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1(3): For Δ ≥ 0, an ordering component with coupling g > 0 and every periodic-limit ground state: the joint momentum-energy spectral measure of the staggered spins exists, and the two-band infrared bound holds as an inequality of positive matrix measures on the whole Brillouin zone."
+    lean: HoneycombXXZ.theorem_3_1_3
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.1(1): For all ξ₁, ξ₂ > 0: the third-order Stieltjes factorization with all coefficients, and the bound of the mass of a finite positive measure on [0, ∞) with finite inverse and fifth moments by its inverse moment and its first, third and fifth moments."
+    lean: HoneycombXXZ.theorem_4_1_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.1(1), saturation: For A > 0, m₁, m₃, m₅ ≥ 0 and positive discriminants the stated choice of the two nodes gives the value (m₁ + A p)/σ, and a measure with two atoms attains it."
+    lean: HoneycombXXZ.theorem_4_1_1_saturation
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.1(2): For Δ ≥ 0, an ordering component with coupling g > 0 and every periodic-limit ground state: the squared order parameter exists. The static structure factor is an atom at k = 0 plus an integrable part, whose bands obey the caps of first and third order at almost every k. For Hermitian band-diagonal weights with real, absolutely summable entries and w₊(0) = 1, and bounds c_s of the bands with integrable {w_s}₊ c_s, this bounds the order parameter from below."
+    lean: HoneycombXXZ.theorem_4_1_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 4.2: A polynomial cap of degree at most 2k, k ≥ 1, is a cap of degree below 2k plus one square, so an even order never improves the bound. The knots are positive, and at full degree the two gaps have a common positive minimizer."
+    lean: StieltjesCap.even_order
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5.1: The energy bound of a strip state of even width W ≥ 6 for every Δ ≥ 0 and every even patch length L ≥ 10, its affine ceilings for 0 ≤ Δ ≤ 1 and for Δ ≥ 1, the rotation inequality ε₀(Δ) ≤ (1+Δ)/2 ε₀(2/(1+Δ)) for 0 ≤ Δ < 1, and for δ > 0 the real patch length that minimizes the isotropic bound."
+    lean: HoneycombXXZ.theorem_5_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Abstract and Table 1, Δ = 1: ε₀(1) ≤ -0.543039. Given the named computer checks IsotropicStripCheck."
+    lean: HoneycombXXZ.isotropic_energy
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 6.1: Every periodic-limit ground state has long-range order: for the component X at Δ = 0 with m² > 1/100 and on [0, 47/100], for the component Z at Δ = 2 with m² > 1/25 and on [13399/10000, 2], with the printed bounds on each interval. Given the named computer checks IntervalChecks (CircuitCheck, PlaneCheck, AxisCheck, PivotCheck, StripCheck)."
+    lean: HoneycombXXZ.theorem_6_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 6.2(1): m_Z² > 81/50000 for every periodic-limit ground state and every Δ in [2, 11/4]. Given the named computer checks CircuitCheck, AxisPointCheck."
+    lean: HoneycombXXZ.theorem_6_2_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 6.2(2): I_BZ < 31/20, and m_Z² ≥ 1/4 - I_BZ/√(24(Δ-1)) > 0.0108 for every periodic-limit ground state and every Δ ≥ 11/4."
+    lean: HoneycombXXZ.theorem_6_2_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 1.1, symmetry breaking: For Δ ≥ 0 and an ordering component with coupling g > 0: if the squared order parameter m of a periodic-limit ground state is positive, there are two infinite-volume ground states with the staggered magnetizations 2m/(1+m) and -2m/(1+m) at every site."
+    lean: HoneycombXXZ.symmetry_breaking
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 1.1, states: Periodic-limit ground states exist for every Δ."
+    lean: HoneycombXXZ.exists_periodicLimit
+    module: RegistryChallenge
+    status: proved

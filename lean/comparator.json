@@ -1,0 +1,43 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "theorem_names": [
+    "HoneycombXXZ.theorem_2_2",
+    "HoneycombXXZ.theorem_3_1_1",
+    "HoneycombXXZ.theorem_3_1_2",
+    "HoneycombXXZ.theorem_3_1_3",
+    "HoneycombXXZ.theorem_4_1_1",
+    "HoneycombXXZ.theorem_4_1_1_saturation",
+    "HoneycombXXZ.theorem_4_1_2",
+    "StieltjesCap.even_order",
+    "HoneycombXXZ.theorem_5_1",
+    "HoneycombXXZ.isotropic_energy",
+    "HoneycombXXZ.theorem_6_1",
+    "HoneycombXXZ.theorem_6_2_1",
+    "HoneycombXXZ.theorem_6_2_2",
+    "HoneycombXXZ.symmetry_breaking",
+    "HoneycombXXZ.exists_periodicLimit",
+    "HoneycombXXZ.embed_add",
+    "HoneycombXXZ.embed_zero",
+    "HoneycombXXZ.embed_conjTranspose",
+    "HoneycombXXZ.embed_one",
+    "HoneycombXXZ.embed_embed",
+    "HoneycombXXZ.embed_id",
+    "HoneycombXXZ.embed_mul",
+    "HoneycombXXZ.embed_algebraMap",
+    "HoneycombXXZ.PeriodicDomain.finite_torus",
+    "HoneycombXXZ.State.conj_star_mul",
+    "HoneycombXXZ.PreGNS.inner_add_left",
+    "HoneycombXXZ.PreGNS.inner_smul_left",
+    "HoneycombXXZ.StripData.emod_toNat_lt",
+    "HoneycombXXZ.subset_closeUp",
+    "HoneycombXXZ.partner_mem_closeUp"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
