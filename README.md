@@ -17,6 +17,8 @@ Lean 4 source: https://github.com/david44hello/paper_honeycomb-quantum-xy-order/
 
 Theorem numbers as in version 4 of the paper.
 
+Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-18-000043&version=2
+
 Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_honeycomb-quantum-xy-order/
 
 ## Contents
